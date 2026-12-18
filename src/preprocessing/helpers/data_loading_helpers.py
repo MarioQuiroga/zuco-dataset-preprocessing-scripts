@@ -198,3 +198,13 @@ def extract_word_level_data(data_container, word_objects, eeg_float_resolution =
     else:
         word_level_data = {}
     return word_level_data
+
+def clean_word(word: str) -> str:
+    """
+    Cleans a word by removing special characters and converting to lowercase
+    :param word:    (str)   word string
+    :return:
+        cleaned_word (str)   cleaned word string
+    """
+    cleaned_word = re.sub(r'[^a-zA-Z0-9]', '', str(word))
+    return cleaned_word.lower()

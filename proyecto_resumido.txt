@@ -1,0 +1,4477 @@
+
+
+========================================
+NOTEBOOK: ./src/notebooks/1-DataAnalysis.ipynb
+========================================
+--- Celda 1 ---
+import sys
+import os
+import matplotlib.pyplot as plt
+%matplotlib inline
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+from preprocessing.helpers.data_loading_helpers import clean_word
+plt.style.use('ggplot')
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+file_names = get_file_names(input_path)
+words_count = {}
+
+stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 'won', "won't", 'wouldn', "wouldn't", "III", "mr", "0-3", "828-447", "II", "p-38", "us"]
+
+max_words = 0
+for file in file_names:
+    df = pd.read_csv(input_path + file)
+    words = df["word"]
+    for word in words:
+        cleaned_word = clean_word(str(word))
+        if cleaned_word in stop_words:
+            continue
+        max_words += 1
+        if words_count.get(cleaned_word) is None:
+            words_count[cleaned_word] = 1
+        else:
+            words_count[cleaned_word] = words_count[cleaned_word] + 1
+
+print(f'Total words: {max_words}')
+
+unique_words = len(words_count.keys())
+print(f'Unique words: {unique_words}')
+
+#average_word_count = sum(words_count.values()) / unique_words
+#print(f'Average word count: {average_word_count}')
+
+print(f'Min word count: {np.min(list(words_count.values()))}')
+
+print(f'Max word count: {np.max(list(words_count.values()))}')
+
+print(f'Mean word count: {np.mean(list(words_count.values()))}')
+
+print(f'Median word count: {np.median(list(words_count.values()))}')
+
+print(f'Mode word count: {stats.mode(list(words_count.values()))}')
+
+rows = [["word", "count"]]
+for word in words_count.keys():
+    rows.append([word, words_count[word]])
+    # if words_count[word] > 200 and words_count[word] < 500:
+print(rows)
+counts, bins = np.histogram([r[1] for r in rows[1:]])
+# plt.stairs(counts, bins)
+data = [r[1] for r in rows[1:] if r[1] > 0]
+print(min(data))   # debería dar >= 1
+data = [r[1] for r in rows[1:] if r[1] > 0]
+plt.hist(data, bins=50, alpha=0.7, color="blue", edgecolor="black")
+--- Celda 2 ---
+import sys
+import os
+import matplotlib.pyplot as plt
+%matplotlib inline
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+from preprocessing.helpers.data_loading_helpers import clean_word
+plt.style.use('ggplot')
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+file_names = get_file_names(input_path)
+words_count = {}
+
+stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 'won', "won't", 'wouldn', "wouldn't", "III", "mr", "0-3", "828-447", "II", "p-38", "us"]
+
+max_words = 0
+for file in file_names:
+    df = pd.read_csv(input_path + file)
+    words = df["word"]
+    for word in words:
+        if word in stop_words:
+            continue
+        word = clean_word(str(word))
+        max_words += 1
+        if words_count.get(word) is None:
+            words_count[word] = 1
+        else:
+            words_count[word] = words_count[word] + 1
+
+print(f'Total words: {max_words}')
+
+unique_words = len(words_count.keys())
+print(f'Unique words: {unique_words}')
+
+#average_word_count = sum(words_count.values()) / unique_words
+#print(f'Average word count: {average_word_count}')
+
+print(f'Min word count: {np.min(list(words_count.values()))}')
+
+print(f'Max word count: {np.max(list(words_count.values()))}')
+
+print(f'Mean word count: {np.mean(list(words_count.values()))}')
+
+print(f'Median word count: {np.median(list(words_count.values()))}')
+
+print(f'Mode word count: {stats.mode(list(words_count.values()))}')
+
+rows = [["word", "count"]]
+for word in words_count.keys():
+    rows.append([word, words_count[word]])
+    # if words_count[word] > 200 and words_count[word] < 500:
+
+counts, bins = np.histogram([r[1] for r in rows[1:]])
+plt.stairs(counts, bins)
+--- Celda 3 ---
+counts_filtered = [r[1] for r in rows[1:] if r[1] < 200]
+plt.hist(counts_filtered, bins=50)
+plt.title("Distribución de frecuencias de palabras (menos de 200)")
+plt.xlabel("Cantidad de apariciones por palabra")
+plt.ylabel("Número de palabras")
+plt.show()
+--- Celda 4 ---
+counts_all = [r[1] for r in rows[1:]]
+plt.hist(counts_all, bins=100, log=True)
+plt.title("Distribución de frecuencias de palabras (escala log en Y)")
+plt.xlabel("Cantidad de apariciones por palabra")
+plt.ylabel("Número de palabras (log)")
+plt.show()
+
+--- Celda 5 ---
+plt.hist(counts_all, bins=100, cumulative=True)
+plt.title("Distribución acumulativa de frecuencias de palabras")
+plt.xlabel("Cantidad de apariciones por palabra")
+plt.ylabel("Palabras acumuladas")
+plt.show()
+
+--- Celda 6 ---
+# Palabras raras (menos de 200)
+rare_counts = [r[1] for r in rows[1:] if r[1] < 200]
+# Palabras frecuentes (200 o más)
+frequent_counts = [r[1] for r in rows[1:] if r[1] >= 200]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 5))
+
+axs[0].hist(rare_counts, bins=50)
+axs[0].set_title("Palabras con < 200 apariciones")
+axs[0].set_xlabel("Cantidad de apariciones")
+axs[0].set_ylabel("Número de palabras")
+
+axs[1].hist(frequent_counts, bins=30)
+axs[1].set_title("Palabras con ≥ 200 apariciones")
+axs[1].set_xlabel("Cantidad de apariciones")
+axs[1].set_ylabel("Número de palabras")
+
+plt.tight_layout()
+plt.show()
+
+--- Celda 8 ---
+import pandas as pd
+import numpy as np
+from scipy.stats import pearsonr
+import os
+from collections import defaultdict
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+eeg_vectors_by_word = defaultdict(list)
+eeg_columns = None  # Todavía no sabemos cuáles son las columnas de EEG
+
+# Configuraciones
+min_samples_per_word = 50  # mínimo de veces que una palabra debe aparecer para calcular correlación
+
+correlations_per_word = {}
+
+for file in file_names:
+    df = pd.read_csv(os.path.join(input_path, file))
+    
+    if eeg_columns is None:
+        eeg_columns = [col for col in df.columns if (col != 'word' and col != 'FFD' and col != 'GD' and col != 'GPT' and col != 'TRT' and col != 'nFix' and col != 'word_idx')]
+    
+    for idx, row in df.iterrows():
+        word = clean_word(str(row['word']))
+        eeg_vector = row[eeg_columns].values.astype(float)
+        
+        eeg_vectors_by_word[word].append(eeg_vector)
+        
+        if len(eeg_vectors_by_word[word]) >= min_samples_per_word:
+            # Ya tenemos suficientes para calcular
+            vectors = eeg_vectors_by_word[word]
+            corr_values = []
+            for i in range(len(vectors)):
+                for j in range(i+1, len(vectors)):
+                    v1 = vectors[i]
+                    v2 = vectors[j]
+                    
+                    # Verificamos que no haya valores inválidos
+                    # if len(v1) < 2 or len(v2) < 2:
+                    #     continue
+                    # if np.any(np.isnan(v1)) or np.any(np.isnan(v2)):
+                    #     continue
+                    # if np.any(np.isinf(v1)) or np.any(np.isinf(v2)):
+                    #     continue
+                    # if len(v1) != len(v2):
+                    #     continue
+
+                    # Si todo OK, calculamos la correlación
+                    
+                    # print(f'V1, v2: {v1}, {v2}')
+                    corr, _ = pearsonr(v1, v2)
+                    corr_values.append(corr)
+            
+            if corr_values:
+                mean_corr = np.mean(corr_values)
+                correlations_per_word[word] = mean_corr
+            
+            # Liberamos memoria para esa palabra si ya la calculamos
+            eeg_vectors_by_word[word] = []
+
+# Convertimos resultado a DataFrame
+corr_df = pd.DataFrame(list(correlations_per_word.items()), columns=['word', 'mean_correlation'])
+print(corr_df.sort_values('mean_correlation', ascending=False))
+
+
+--- Celda 10 ---
+import sys
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+
+# Configuración
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+# Columnas a ignorar
+columns_to_exclude = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Listas para almacenar todos los datos
+all_eeg_vectors = []
+all_words = []
+
+# Recorrer todos los archivos
+for file in file_names:
+    df = pd.read_csv(os.path.join(input_path, file))
+    
+    # Seleccionar sólo columnas válidas (las que no están en columns_to_exclude)
+    eeg_columns = [col for col in df.columns if col not in columns_to_exclude]
+    
+    # Extraer vectores y palabras
+    # eeg_vector = row[eeg_columns].values.astype(float)
+    eeg_data = df[eeg_columns].values.astype(float)
+    words = df['word'].values
+    
+    # if np.any(np.isnan(eeg_data)) or np.any(np.isnan(words)):
+    #     continue
+    # if np.any(np.isinf(eeg_data)) or np.any(np.isinf(words)):
+    #     continue
+    # if len(v1) != len(v2):
+    #     continue
+
+    all_eeg_vectors.append(eeg_data)
+    all_words.append(words)
+
+# Concatenar todo
+X = np.vstack(all_eeg_vectors)  # Vectores EEG
+y = np.hstack(all_words)         # Palabras
+
+X = pd.DataFrame(X).apply(pd.to_numeric, errors='coerce').values
+mask = ~np.isnan(X).any(axis=1)
+X = X[mask]
+y = y[mask]
+
+print(f"Shape total de X: {X.shape}")
+print(f"Cantidad total de palabras: {y.shape}")
+
+# Hacer PCA a 2 componentes
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X)
+
+print(f"Shape de X después de PCA: {X_pca.shape}")
+
+# Visualización
+plt.figure(figsize=(12, 8))
+
+# Para evitar saturación, vamos a elegir algunas palabras frecuentes
+# Sacamos las palabras más comunes
+from collections import Counter
+word_counts = Counter(y)
+top_words = [word for word, count in word_counts.most_common(10)]  # Top 10 palabras más comunes
+
+# Plotear sólo esas
+for word in top_words:
+    idxs = np.where(y == word)[0]
+    plt.scatter(X_pca[idxs, 0], X_pca[idxs, 1], label=word, alpha=0.6)
+
+plt.legend()
+plt.title('PCA de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+
+--- Celda 12 ---
+import pandas as pd
+import numpy as np
+import umap
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from collections import Counter
+import os
+
+# Definí tu input path
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+# Columnas que NO queremos
+excluded_columns = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Para guardar los datos
+eeg_vectors = []
+words = []
+
+# Primero contemos las palabras
+words_counter = Counter()
+file_names = [f for f in os.listdir(input_path) if f.endswith('.csv')]
+
+for file in file_names:
+    df = pd.read_csv(os.path.join(input_path, file))
+    if 'word' not in df.columns:
+        continue
+    words_counter.update(df['word'])
+
+# Obtenemos las top 10 palabras
+top_words = [w for w, _ in words_counter.most_common(10)]
+
+# Ahora cargamos de nuevo pero solo las top_words
+for file in file_names:
+    df = pd.read_csv(os.path.join(input_path, file))
+    if 'word' not in df.columns:
+        continue
+    
+    # Nos quedamos solo con las columnas EEG válidas
+    eeg_cols = [col for col in df.columns if col not in excluded_columns]
+    
+    # Filtramos solo palabras que nos interesan
+    df_filtered = df[df['word'].isin(top_words)]
+    
+    # Extraemos los vectores
+    X = df_filtered[eeg_cols].apply(pd.to_numeric, errors='coerce').dropna()
+    y = df_filtered.loc[X.index, 'word']
+    
+    eeg_vectors.append(X)
+    words.append(y)
+
+# Concatenamos todo
+X_all = pd.concat(eeg_vectors, ignore_index=True)
+y_all = pd.concat(words, ignore_index=True)
+
+# Normalizamos
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_all)
+
+# UMAP
+umap_model = umap.UMAP(n_components=2, random_state=42)
+X_umap = umap_model.fit_transform(X_scaled)
+
+# Graficamos
+plt.figure(figsize=(14, 10))
+sns.scatterplot(x=X_umap[:, 0], y=X_umap[:, 1], hue=y_all, palette="tab10", s=30, alpha=0.7)
+plt.title('UMAP de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra', loc='best')
+plt.grid(True)
+
+--- Celda 14 ---
+import hdbscan
+
+# 1. Aplicar HDBSCAN sobre el UMAP
+clusterer = hdbscan.HDBSCAN(min_cluster_size=30, prediction_data=True)
+cluster_labels = clusterer.fit_predict(X_umap)
+
+# 2. Crear DataFrame para graficar
+df_umap = pd.DataFrame({
+    'Componente_1': X_umap[:, 0],
+    'Componente_2': X_umap[:, 1],
+    'Palabra': y_all.values,  # aseguro que esté como array
+    'Cluster': cluster_labels
+})
+
+# 3. Graficar clusters
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(12, 8))
+
+palette = sns.color_palette('tab20', n_colors=len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0))
+cluster_palette = {i: palette[i] for i in range(len(palette))}
+
+colors = df_umap['Cluster'].map(lambda x: 'lightgrey' if x == -1 else cluster_palette.get(x, 'black'))
+
+plt.scatter(
+    df_umap['Componente_1'],
+    df_umap['Componente_2'],
+    c=colors,
+    s=20,
+    alpha=0.6
+)
+
+plt.title('Clusters encontrados con HDBSCAN en espacio UMAP', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+
+# 4. Información extra
+n_noise = (cluster_labels == -1).sum()
+print(f"Número de puntos clasificados como ruido: {n_noise} ({n_noise / len(cluster_labels) * 100:.2f}%)")
+
+cluster_counts = pd.Series(cluster_labels).value_counts()
+print("Cantidad de puntos por cluster:")
+print(cluster_counts)
+
+
+--- Celda 15 ---
+# Palabra más frecuente por cluster
+majority_words = df_umap[df_umap['Cluster'] != -1].groupby('Cluster')['Palabra'].agg(lambda x: x.value_counts().idxmax())
+print(majority_words)
+
+--- Celda 16 ---
+# Pureza de cada cluster (qué % representa la palabra mayoritaria)
+def cluster_purity(group):
+    most_common = group.value_counts().iloc[0]
+    return most_common / len(group)
+
+purity = df_umap[df_umap['Cluster'] != -1].groupby('Cluster')['Palabra'].apply(cluster_purity)
+print(purity)
+
+--- Celda 17 ---
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Asumiendo que ya tenés:
+# - X_umap: los embeddings UMAP (array de shape (n_samples, 2))
+# - y_all: las palabras correspondientes (Series de palabras)
+
+# Primero, armamos un DataFrame
+df_umap = pd.DataFrame({
+    'UMAP_1': X_umap[:, 0],
+    'UMAP_2': X_umap[:, 1],
+    'Palabra': y_all.values
+})
+
+# Nos quedamos solo con "the" y "and"
+palabras_filtradas = ['the', 'and']
+df_filtrado = df_umap[df_umap['Palabra'].isin(palabras_filtradas)]
+
+# Graficamos
+plt.figure(figsize=(12, 8))
+sns.scatterplot(data=df_filtrado, x='UMAP_1', y='UMAP_2', hue='Palabra', palette='tab10', s=50, alpha=0.7)
+plt.title('Distribución UMAP: "the" vs "and"', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra')
+plt.grid(True)
+plt.show()
+
+
+
+========================================
+NOTEBOOK: ./src/notebooks/1-DataAnalysisByPerson.ipynb
+========================================
+--- Celda 1 ---
+import sys
+import os
+import matplotlib.pyplot as plt
+%matplotlib inline
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+from preprocessing.helpers.data_loading_helpers import clean_word
+plt.style.use('ggplot')
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+file_names = get_file_names(input_path)
+words_count = {}
+
+max_words = 0
+df = pd.read_csv(input_path + file_names[0])
+words = df["word"]
+for word in words:
+    word = clean_word(str(word))
+    max_words += 1
+    if words_count.get(word) is None:
+        words_count[word] = 1
+    else:
+        words_count[word] = words_count[word] + 1
+
+print(f'Total words: {max_words}')
+
+unique_words = len(words_count.keys())
+print(f'Unique words: {unique_words}')
+
+#average_word_count = sum(words_count.values()) / unique_words
+#print(f'Average word count: {average_word_count}')
+
+print(f'Min word count: {np.min(list(words_count.values()))}')
+
+print(f'Max word count: {np.max(list(words_count.values()))}')
+
+print(f'Mean word count: {np.mean(list(words_count.values()))}')
+
+print(f'Median word count: {np.median(list(words_count.values()))}')
+
+print(f'Mode word count: {stats.mode(list(words_count.values()))}')
+
+rows = [["word", "count"]]
+for word in words_count.keys():
+    rows.append([word, words_count[word]])
+    # if words_count[word] > 200 and words_count[word] < 500:
+
+counts, bins = np.histogram([r[1] for r in rows[1:]])
+plt.stairs(counts, bins)
+--- Celda 2 ---
+counts_filtered = [r[1] for r in rows[1:] if r[1] < 200]
+plt.hist(counts_filtered, bins=50)
+plt.title("Distribución de frecuencias de palabras (menos de 200)")
+plt.xlabel("Cantidad de apariciones por palabra")
+plt.ylabel("Número de palabras")
+plt.show()
+
+--- Celda 3 ---
+# Palabras raras (menos de 200)
+rare_counts = [r[1] for r in rows[1:] if r[1] < 200]
+# Palabras frecuentes (200 o más)
+frequent_counts = [r[1] for r in rows[1:] if r[1] >= 200]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 5))
+
+axs[0].hist(rare_counts, bins=50)
+axs[0].set_title("Palabras con < 200 apariciones")
+axs[0].set_xlabel("Cantidad de apariciones")
+axs[0].set_ylabel("Número de palabras")
+
+axs[1].hist(frequent_counts, bins=30)
+axs[1].set_title("Palabras con ≥ 200 apariciones")
+axs[1].set_xlabel("Cantidad de apariciones")
+axs[1].set_ylabel("Número de palabras")
+
+plt.tight_layout()
+plt.show()
+
+--- Celda 4 ---
+import pandas as pd
+import numpy as np
+from scipy.stats import pearsonr
+import os
+from collections import defaultdict
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+eeg_vectors_by_word = defaultdict(list)
+eeg_columns = None  # Todavía no sabemos cuáles son las columnas de EEG
+
+stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 'won', "won't", 'wouldn', "wouldn't", "III", "mr", "0-3", "828-447", "II", "p-38", "us"]
+
+# Configuraciones
+min_samples_per_word = 10  # mínimo de veces que una palabra debe aparecer para calcular correlación
+max_samples_per_word = 100
+
+correlations_per_word = {}
+
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+
+if eeg_columns is None:
+    eeg_columns = [col for col in df.columns if (col != 'word' and col != 'FFD' and col != 'GD' and col != 'GPT' and col != 'TRT' and col != 'nFix' and col != 'word_idx')]
+
+for idx, row in df.iterrows():
+    word = clean_word(str(row['word']))
+    if word in stop_words:
+        continue
+    eeg_vector = row[eeg_columns].values.astype(float)
+    
+    eeg_vectors_by_word[word].append(eeg_vector)
+    
+    if len(eeg_vectors_by_word[word]) >= min_samples_per_word:
+        # Ya tenemos suficientes para calcular
+        vectors = eeg_vectors_by_word[word]
+        corr_values = []
+        for i in range(len(vectors)):
+            for j in range(i+1, len(vectors)):
+                v1 = vectors[i]
+                v2 = vectors[j]
+                
+                # Verificamos que no haya valores inválidos
+                if len(v1) < 2 or len(v2) < 2:
+                    continue
+                if np.any(np.isnan(v1)) or np.any(np.isnan(v2)):
+                    continue
+                if np.any(np.isinf(v1)) or np.any(np.isinf(v2)):
+                    continue
+                if len(v1) != len(v2):
+                    continue
+
+                # Si todo OK, calculamos la correlación
+                
+                # print(f'V1, v2: {v1}, {v2}')
+                corr, _ = pearsonr(v1, v2)
+                corr_values.append(corr)
+        
+        if corr_values:
+            mean_corr = np.mean(corr_values)
+            correlations_per_word[word] = mean_corr
+        
+        # Liberamos memoria para esa palabra si ya la calculamos
+        eeg_vectors_by_word[word] = []
+
+# Convertimos resultado a DataFrame
+corr_df = pd.DataFrame(list(correlations_per_word.items()), columns=['word', 'mean_correlation'])
+print(corr_df.sort_values('mean_correlation', ascending=False))
+
+--- Celda 5 ---
+import sys
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+
+# Configuración
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+# Columnas a ignorar
+columns_to_exclude = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Listas para almacenar todos los datos
+all_eeg_vectors = []
+all_words = []
+
+# Recorrer todos los archivos
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+
+# Seleccionar sólo columnas válidas (las que no están en columns_to_exclude)
+eeg_columns = [col for col in df.columns if col not in columns_to_exclude]
+
+# Extraer vectores y palabras
+# eeg_vector = row[eeg_columns].values.astype(float)
+filtered_df = df[~df['word'].isin(stop_words)]
+
+eeg_data = filtered_df[eeg_columns].values.astype(float)
+words = filtered_df['word'].values
+
+# eeg_data = df[eeg_columns].values.astype(float)
+# words = df['word'].values
+
+# if np.any(np.isnan(eeg_data)) or np.any(np.isnan(words)):
+#     continue
+# if np.any(np.isinf(eeg_data)) or np.any(np.isinf(words)):
+#     continue
+# if len(v1) != len(v2):
+#     continue
+
+all_eeg_vectors.append(eeg_data)
+all_words.append(words)
+
+# Concatenar todo
+X = np.vstack(all_eeg_vectors)  # Vectores EEG
+y = np.hstack(all_words)         # Palabras
+
+X = pd.DataFrame(X).apply(pd.to_numeric, errors='coerce').values
+mask = ~np.isnan(X).any(axis=1)
+X = X[mask]
+y = y[mask]
+
+print(f"Shape total de X: {X.shape}")
+print(f"Cantidad total de palabras: {y.shape}")
+
+# Hacer PCA a 2 componentes
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X)
+
+print(f"Shape de X después de PCA: {X_pca.shape}")
+
+# Visualización
+plt.figure(figsize=(12, 8))
+
+# Para evitar saturación, vamos a elegir algunas palabras frecuentes
+# Sacamos las palabras más comunes
+from collections import Counter
+word_counts = Counter(y)
+top_words = [word for word, count in word_counts.most_common(10)]  # Top 10 palabras más comunes
+
+# Plotear sólo esas
+for word in top_words:
+    idxs = np.where(y == word)[0]
+    plt.scatter(X_pca[idxs, 0], X_pca[idxs, 1], label=word, alpha=0.6)
+
+plt.legend()
+plt.title('PCA de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+--- Celda 6 ---
+import pandas as pd
+import numpy as np
+import umap
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from collections import Counter
+import os
+
+# Definí tu input path
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+# Columnas que NO queremos
+excluded_columns = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Para guardar los datos
+eeg_vectors = []
+words = []
+
+# Primero contemos las palabras
+words_counter = Counter()
+file_names = [f for f in os.listdir(input_path) if f.endswith('.csv')]
+
+# for file in file_names:
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+if 'word' in df.columns:
+    words_counter.update(df[~df['word'].isin(stop_words)]['word'])
+
+# Obtenemos las top 10 palabras
+top_words = [w for w, _ in words_counter.most_common(10)]
+
+# Ahora cargamos de nuevo pero solo las top_words
+# for file in file_names:
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+if 'word' in df.columns:
+    # Nos quedamos solo con las columnas EEG válidas
+    eeg_cols = [col for col in df.columns if col not in excluded_columns]
+    
+    # Filtramos solo palabras que nos interesan
+    df_filtered = df[df['word'].isin(top_words)]
+    
+    # Extraemos los vectores
+    X = df_filtered[eeg_cols].apply(pd.to_numeric, errors='coerce').dropna()
+    y = df_filtered.loc[X.index, 'word']
+    
+    eeg_vectors.append(X)
+    words.append(y)
+
+# Concatenamos todo
+X_all = pd.concat(eeg_vectors, ignore_index=True)
+y_all = pd.concat(words, ignore_index=True)
+
+# Normalizamos
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_all)
+
+# UMAP
+umap_model = umap.UMAP(n_components=3, random_state=42)
+X_umap = umap_model.fit_transform(X_scaled)
+
+# Graficamos
+plt.figure(figsize=(14, 10))
+sns.scatterplot(x=X_umap[:, 0], y=X_umap[:, 1], hue=y_all, palette="tab10", s=30, alpha=0.7)
+plt.title('UMAP de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra', loc='best')
+plt.grid(True)
+--- Celda 7 ---
+import hdbscan
+
+# 1. Aplicar HDBSCAN sobre el UMAP
+clusterer = hdbscan.HDBSCAN(min_cluster_size=2, max_cluster_size=20, prediction_data=True)
+cluster_labels = clusterer.fit_predict(X_umap)
+
+# 2. Crear DataFrame para graficar
+df_umap = pd.DataFrame({
+    'Componente_1': X_umap[:, 0],
+    'Componente_2': X_umap[:, 1],
+    'Palabra': y_all.values,  # aseguro que esté como array
+    'Cluster': cluster_labels
+})
+
+# 3. Graficar clusters
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(12, 8))
+
+palette = sns.color_palette('tab20', n_colors=len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0))
+cluster_palette = {i: palette[i] for i in range(len(palette))}
+
+colors = df_umap['Cluster'].map(lambda x: 'lightgrey' if x == -1 else cluster_palette.get(x, 'black'))
+
+plt.scatter(
+    df_umap['Componente_1'],
+    df_umap['Componente_2'],
+    c=colors,
+    s=20,
+    alpha=0.6
+)
+
+for i, row in df_umap.iterrows():
+    if row['Cluster'] != -1:  # Opcional: no etiquetar el ruido
+        plt.text(
+            row['Componente_1'],
+            row['Componente_2'],
+            row['Palabra'],
+            fontsize=8,
+            alpha=0.7
+        )
+
+plt.title('Clusters encontrados con HDBSCAN en espacio UMAP', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+
+# 4. Información extra
+n_noise = (cluster_labels == -1).sum()
+print(f"Número de puntos clasificados como ruido: {n_noise} ({n_noise / len(cluster_labels) * 100:.2f}%)")
+
+cluster_counts = pd.Series(cluster_labels).value_counts()
+print("Cantidad de puntos por cluster:")
+print(cluster_counts)
+--- Celda 8 ---
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Asumiendo que ya tenés:
+# - X_umap: los embeddings UMAP (array de shape (n_samples, 2))
+# - y_all: las palabras correspondientes (Series de palabras)
+
+# Primero, armamos un DataFrame
+df_umap = pd.DataFrame({
+    'UMAP_1': X_umap[:, 0],
+    'UMAP_2': X_umap[:, 1],
+    'Palabra': y_all.values
+})
+
+# Nos quedamos solo con "the" y "and"
+palabras_filtradas = ['married', 'also']
+df_filtrado = df_umap[df_umap['Palabra'].isin(palabras_filtradas)]
+
+# Graficamos
+plt.figure(figsize=(12, 8))
+sns.scatterplot(data=df_filtrado, x='UMAP_1', y='UMAP_2', hue='Palabra', palette='tab10', s=50, alpha=0.7)
+plt.title('Distribución UMAP: "the" vs "and"', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra')
+plt.grid(True)
+plt.show()
+
+
+========================================
+NOTEBOOK: ./src/notebooks/1-DataAnalysisByPersonFiltered.ipynb
+========================================
+--- Celda 1 ---
+import sys
+import os
+import matplotlib.pyplot as plt
+%matplotlib inline
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+from preprocessing.helpers.data_loading_helpers import clean_word
+plt.style.use('ggplot')
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+file_names = get_file_names(input_path)
+words_count = {}
+
+max_words = 0
+df = pd.read_csv(input_path + file_names[0])
+words = df["word"]
+for word in words:
+    word = clean_word(str(word))
+    max_words += 1
+    if words_count.get(word) is None:
+        words_count[word] = 1
+    else:
+        words_count[word] = words_count[word] + 1
+
+print(f'Total words: {max_words}')
+
+unique_words = len(words_count.keys())
+print(f'Unique words: {unique_words}')
+
+#average_word_count = sum(words_count.values()) / unique_words
+#print(f'Average word count: {average_word_count}')
+
+print(f'Min word count: {np.min(list(words_count.values()))}')
+
+print(f'Max word count: {np.max(list(words_count.values()))}')
+
+print(f'Mean word count: {np.mean(list(words_count.values()))}')
+
+print(f'Median word count: {np.median(list(words_count.values()))}')
+
+print(f'Mode word count: {stats.mode(list(words_count.values()))}')
+
+rows = [["word", "count"]]
+for word in words_count.keys():
+    rows.append([word, words_count[word]])
+    # if words_count[word] > 200 and words_count[word] < 500:
+
+counts, bins = np.histogram([r[1] for r in rows[1:]])
+plt.stairs(counts, bins)
+--- Celda 2 ---
+counts_filtered = [r[1] for r in rows[1:] if r[1] < 200]
+plt.hist(counts_filtered, bins=50)
+plt.title("Distribución de frecuencias de palabras (menos de 200)")
+plt.xlabel("Cantidad de apariciones por palabra")
+plt.ylabel("Número de palabras")
+plt.show()
+
+--- Celda 3 ---
+# Palabras raras (menos de 200)
+rare_counts = [r[1] for r in rows[1:] if r[1] < 200]
+# Palabras frecuentes (200 o más)
+frequent_counts = [r[1] for r in rows[1:] if r[1] >= 200]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 5))
+
+axs[0].hist(rare_counts, bins=50)
+axs[0].set_title("Palabras con < 200 apariciones")
+axs[0].set_xlabel("Cantidad de apariciones")
+axs[0].set_ylabel("Número de palabras")
+
+axs[1].hist(frequent_counts, bins=30)
+axs[1].set_title("Palabras con ≥ 200 apariciones")
+axs[1].set_xlabel("Cantidad de apariciones")
+axs[1].set_ylabel("Número de palabras")
+
+plt.tight_layout()
+plt.show()
+
+--- Celda 4 ---
+import pandas as pd
+import numpy as np
+from scipy.stats import pearsonr
+import os
+from collections import defaultdict
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+eeg_vectors_by_word = defaultdict(list)
+eeg_columns = None  # Todavía no sabemos cuáles son las columnas de EEG
+
+# Configuraciones
+min_samples_per_word = 50  # mínimo de veces que una palabra debe aparecer para calcular correlación
+
+correlations_per_word = {}
+
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+
+if eeg_columns is None:
+    eeg_columns = [col for col in df.columns if (col != 'word' and col != 'FFD' and col != 'GD' and col != 'GPT' and col != 'TRT' and col != 'nFix' and col != 'word_idx')]
+
+for idx, row in df.iterrows():
+    word = clean_word(str(row['word']))
+    eeg_vector = row[eeg_columns].values.astype(float)
+    
+    eeg_vectors_by_word[word].append(eeg_vector)
+    
+    if len(eeg_vectors_by_word[word]) >= min_samples_per_word:
+        # Ya tenemos suficientes para calcular
+        vectors = eeg_vectors_by_word[word]
+        corr_values = []
+        for i in range(len(vectors)):
+            for j in range(i+1, len(vectors)):
+                v1 = vectors[i]
+                v2 = vectors[j]
+                
+                # Verificamos que no haya valores inválidos
+                if len(v1) < 2 or len(v2) < 2:
+                    continue
+                if np.any(np.isnan(v1)) or np.any(np.isnan(v2)):
+                    continue
+                if np.any(np.isinf(v1)) or np.any(np.isinf(v2)):
+                    continue
+                if len(v1) != len(v2):
+                    continue
+
+                # Si todo OK, calculamos la correlación
+                
+                # print(f'V1, v2: {v1}, {v2}')
+                corr, _ = pearsonr(v1, v2)
+                corr_values.append(corr)
+        
+        if corr_values:
+            mean_corr = np.mean(corr_values)
+            correlations_per_word[word] = mean_corr
+        
+        # Liberamos memoria para esa palabra si ya la calculamos
+        eeg_vectors_by_word[word] = []
+
+# Convertimos resultado a DataFrame
+corr_df = pd.DataFrame(list(correlations_per_word.items()), columns=['word', 'mean_correlation'])
+print(corr_df.sort_values('mean_correlation', ascending=False))
+
+--- Celda 5 ---
+import sys
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+
+# Configuración
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+
+# Columnas a ignorar
+columns_to_exclude = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Listas para almacenar todos los datos
+all_eeg_vectors = []
+all_words = []
+
+# Recorrer todos los archivos
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+
+# Seleccionar sólo columnas válidas (las que no están en columns_to_exclude)
+eeg_columns = [col for col in df.columns if col not in columns_to_exclude]
+
+# Extraer vectores y palabras
+# eeg_vector = row[eeg_columns].values.astype(float)
+eeg_data = df[eeg_columns].values.astype(float)
+words = df['word'].values
+
+# if np.any(np.isnan(eeg_data)) or np.any(np.isnan(words)):
+#     continue
+# if np.any(np.isinf(eeg_data)) or np.any(np.isinf(words)):
+#     continue
+# if len(v1) != len(v2):
+#     continue
+
+all_eeg_vectors.append(eeg_data)
+all_words.append(words)
+
+# Concatenar todo
+X = np.vstack(all_eeg_vectors)  # Vectores EEG
+y = np.hstack(all_words)         # Palabras
+
+X = pd.DataFrame(X).apply(pd.to_numeric, errors='coerce').values
+mask = ~np.isnan(X).any(axis=1)
+X = X[mask]
+y = y[mask]
+
+print(f"Shape total de X: {X.shape}")
+print(f"Cantidad total de palabras: {y.shape}")
+
+# Hacer PCA a 2 componentes
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X)
+
+print(f"Shape de X después de PCA: {X_pca.shape}")
+
+# Visualización
+plt.figure(figsize=(12, 8))
+
+# Para evitar saturación, vamos a elegir algunas palabras frecuentes
+# Sacamos las palabras más comunes
+from collections import Counter
+word_counts = Counter(y)
+top_words = [word for word, count in word_counts.most_common(10)]  # Top 10 palabras más comunes
+
+# Plotear sólo esas
+for word in top_words:
+    idxs = np.where(y == word)[0]
+    plt.scatter(X_pca[idxs, 0], X_pca[idxs, 1], label=word, alpha=0.6)
+
+plt.legend()
+plt.title('PCA de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+--- Celda 6 ---
+import pandas as pd
+import numpy as np
+import umap
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from collections import Counter
+import os
+
+# Definí tu input path
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+# Columnas que NO queremos
+excluded_columns = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Para guardar los datos
+eeg_vectors = []
+words = []
+
+# Primero contemos las palabras
+words_counter = Counter()
+file_names = [f for f in os.listdir(input_path) if f.endswith('.csv')]
+
+# for file in file_names:
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+if 'word' in df.columns:
+    words_counter.update(df['word'])
+
+# Obtenemos las top 10 palabras
+top_words = [w for w, _ in words_counter.most_common(20)]
+
+# Ahora cargamos de nuevo pero solo las top_words
+# for file in file_names:
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+if 'word' in df.columns:
+    # Nos quedamos solo con las columnas EEG válidas
+    eeg_cols = [col for col in df.columns if col not in excluded_columns]
+    
+    # Filtramos solo palabras que nos interesan
+    df_filtered = df[df['word'].isin(top_words)]
+    
+    # Extraemos los vectores
+    X = df_filtered[eeg_cols].apply(pd.to_numeric, errors='coerce').dropna()
+    y = df_filtered.loc[X.index, 'word']
+    
+    eeg_vectors.append(X)
+    words.append(y)
+
+# Concatenamos todo
+X_all = pd.concat(eeg_vectors, ignore_index=True)
+y_all = pd.concat(words, ignore_index=True)
+
+# Normalizamos
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X_all)
+
+# UMAP
+umap_model = umap.UMAP(n_components=2, random_state=42)
+X_umap = umap_model.fit_transform(X_scaled)
+
+# Graficamos
+plt.figure(figsize=(14, 10))
+sns.scatterplot(x=X_umap[:, 0], y=X_umap[:, 1], hue=y_all, palette="tab10", s=30, alpha=0.7)
+plt.title('UMAP de los vectores EEG (solo top 10 palabras)')
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra', loc='best')
+plt.grid(True)
+--- Celda 7 ---
+import hdbscan
+
+# 1. Aplicar HDBSCAN sobre el UMAP
+clusterer = hdbscan.HDBSCAN(min_cluster_size=30, prediction_data=True)
+cluster_labels = clusterer.fit_predict(X_umap)
+
+# 2. Crear DataFrame para graficar
+df_umap = pd.DataFrame({
+    'Componente_1': X_umap[:, 0],
+    'Componente_2': X_umap[:, 1],
+    'Palabra': y_all.values,  # aseguro que esté como array
+    'Cluster': cluster_labels
+})
+
+# 3. Graficar clusters
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(12, 8))
+
+palette = sns.color_palette('tab20', n_colors=len(set(cluster_labels)) - (1 if -1 in cluster_labels else 0))
+cluster_palette = {i: palette[i] for i in range(len(palette))}
+
+colors = df_umap['Cluster'].map(lambda x: 'lightgrey' if x == -1 else cluster_palette.get(x, 'black'))
+
+plt.scatter(
+    df_umap['Componente_1'],
+    df_umap['Componente_2'],
+    c=colors,
+    s=20,
+    alpha=0.6
+)
+
+plt.title('Clusters encontrados con HDBSCAN en espacio UMAP', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.grid(True)
+
+# 4. Información extra
+n_noise = (cluster_labels == -1).sum()
+print(f"Número de puntos clasificados como ruido: {n_noise} ({n_noise / len(cluster_labels) * 100:.2f}%)")
+
+cluster_counts = pd.Series(cluster_labels).value_counts()
+print("Cantidad de puntos por cluster:")
+print(cluster_counts)
+--- Celda 8 ---
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Asumiendo que ya tenés:
+# - X_umap: los embeddings UMAP (array de shape (n_samples, 2))
+# - y_all: las palabras correspondientes (Series de palabras)
+
+# Primero, armamos un DataFrame
+df_umap = pd.DataFrame({
+    'UMAP_1': X_umap[:, 0],
+    'UMAP_2': X_umap[:, 1],
+    'Palabra': y_all.values
+})
+
+# Nos quedamos solo con "the" y "and"
+palabras_filtradas = ['the', 'and']
+df_filtrado = df_umap[df_umap['Palabra'].isin(palabras_filtradas)]
+
+# Graficamos
+plt.figure(figsize=(12, 8))
+sns.scatterplot(data=df_filtrado, x='UMAP_1', y='UMAP_2', hue='Palabra', palette='tab10', s=50, alpha=0.7)
+plt.title('Distribución UMAP: "the" vs "and"', fontsize=16)
+plt.xlabel('Componente 1')
+plt.ylabel('Componente 2')
+plt.legend(title='Palabra')
+plt.grid(True)
+plt.show()
+
+
+========================================
+NOTEBOOK: ./src/notebooks/2-ClasiffierModelTrain.ipynb
+========================================
+--- Celda 0 ---
+import sys
+import os
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../models/utils"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../models/"))
+src_path3 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path4 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+    sys.path.append(src_path3)
+    sys.path.append(src_path4)
+
+import torch
+import torch.nn as nn
+from models.utils.preprocessing import *
+from models.EEGToEmbeddingModel import *
+from models.utils.EEGTextDataset import *
+import pickle
+import os
+from sklearn.utils import shuffle
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings, get_embeddings_word2vec
+--- Celda 1 ---
+csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+print("Getting data...")
+eeg_data, labels = load_all_data(csvs_path)
+x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels, 15, 200, ['henry', 'played'])
+
+word_embeddings = get_embeddings_word2vec(y_train)
+word_embeddings_test = get_embeddings_word2vec(y_test)
+
+print(f'Train data: {len(x_train)} - Test data: {len(x_test)}')
+print(y_train)
+print(y_test)
+
+# word_file = open("word_embeddings", 'wb')
+# pickle.dump(word_embeddings, word_file)
+# word_file.close()
+
+# word_file_test = open("word_embeddings_test", 'wb')
+# pickle.dump(word_embeddings_test, word_file_test)
+# word_file_test.close()
+
+#print(y_train[100], y_test[100])
+--- Celda 2 ---
+print(len(eeg_data), len(labels))
+print(len(x_train), len(y_train), len(x_test), len(y_test))
+--- Celda 3 ---
+print("Training...")
+print(f'Train data: {len(x_train)} - Test data: {len(x_test)}')
+#x_train, y_train = shuffle(x_train, y_train)
+model = train_model_to_embedding(np.array(x_train), np.array(word_embeddings), 50, 1e-3)
+torch.save(model, 'eeg_2_embeddings_model_10.pth')
+--- Celda 4 ---
+from models.EEGToEmbeddingModel import *
+print("Testing...")
+model = torch.load("eeg_2_embeddings_model_10.pth")
+# unique_labels_embeddings, unique_labels = get_unique_labels_embedddings(y_test, word_embeddings_test)
+labels_unique = sorted(set(y_train))
+embeds_unique = get_embeddings_word2vec(labels_unique)                 # 1 embedding por palabra
+# print(unique_labels)
+
+eval_model_as_classifier(model, x_test, y_test, embeds_unique, labels_unique)
+
+
+========================================
+NOTEBOOK: ./src/notebooks/3-AttentionModelTrain copy.ipynb
+========================================
+--- Celda 2 ---
+import sys
+import os
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../models/utils"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../models/"))
+src_path3 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path4 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+    sys.path.append(src_path3)
+    sys.path.append(src_path4)
+
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader, TensorDataset
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings, get_unique_labels_embedddings
+import numpy as np
+from models.AttentionEEG2EMBMdel import AttentionEEGToEmbeddingModel, split_eeg_vector, eval_model_as_classifier
+--- Celda 4 ---
+batch_size = 32
+epochs = 10
+learning_rate = 1e-4
+
+eeg_band_dim = 305
+general_dim = 7
+embedding_dim = 768
+nhead = 4
+dropout = 0.01
+--- Celda 6 ---
+import torch
+import torch.nn.functional as F
+
+csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+print("Getting data...")
+eeg_data, labels = load_all_data(csvs_path)
+x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels, 15, 50)
+print("y_train", len(y_train))
+dict_counts = {}
+
+for i in range(len(y_train)):
+    if y_train[i] in dict_counts:
+        dict_counts[y_train[i]] += 1
+    else:
+        dict_counts[y_train[i]] = 1
+print("Unique labels in y_train:", len(dict_counts))
+print("Unique labels in y_train:", dict_counts)
+
+y = get_embeddings(y_train)
+
+
+resultados = list(map(split_eeg_vector, x_train))
+X_alfa, X_beta, X_gamma, X_theta, X_generales = zip(*resultados)
+
+X_alfa = np.array(X_alfa, dtype=np.float32)
+X_beta = np.array(X_beta, dtype=np.float32)
+X_gamma = np.array(X_gamma, dtype=np.float32)
+X_theta = np.array(X_theta, dtype=np.float32)
+X_generales = np.array(X_generales, dtype=np.float32)
+y = np.array(y, dtype=np.float32)
+y = y / np.linalg.norm(y, axis=1, keepdims=True)
+
+X_alfa = torch.tensor(X_alfa, dtype=torch.float32)
+X_beta = torch.tensor(X_beta, dtype=torch.float32)
+X_gamma = torch.tensor(X_gamma, dtype=torch.float32)
+X_theta = torch.tensor(X_theta, dtype=torch.float32)
+X_generales = torch.tensor(X_generales, dtype=torch.float32)
+y = torch.tensor(y, dtype=torch.float32)
+# y = F.normalize(y, p=2, dim=1)
+
+# index = FaissIndex(np.array(), 768, y_train)
+
+# print("X_alfa shape:", X_alfa.shape)
+# print("X_beta shape:", X_beta.shape)
+# print("X_gamma shape:", X_gamma.shape)
+# print("X_theta shape:", X_theta.shape)
+# print("X_generales shape:", X_generales.shape)
+# print("y shape:", y.shape)
+
+# Crear un DataLoader
+dataset = TensorDataset(X_alfa, X_beta, X_gamma, X_theta, X_generales, y)
+dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+--- Celda 8 ---
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+# # Definir la función de pérdida y el optimizador
+# # criterion = nn.CosineEmbeddingLoss(target=1.0)
+# # criterion = nn.CrossEntropyLoss()
+# criterion = nn.MSELoss()
+# # criterion = nn.L1Loss()
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+
+# print("Train model...")
+# # Modo de entrenamiento
+# model.train()
+
+# # Ciclo de entrenamiento
+# for epoch in range(epochs):
+#     epoch_loss = 0.0
+#     for batch in dataloader:
+#         eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+#         # Forward pass
+#         logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+        
+#         # Cálculo de la pérdida
+#         loss = criterion(logits, labels)
+        
+#         # Backpropagation y optimización
+#         optimizer.zero_grad()
+#         loss.backward()
+#         optimizer.step()
+        
+#         epoch_loss += loss.item()
+    
+#     avg_loss = epoch_loss / len(dataloader)
+#     scheduler.step(avg_loss)
+
+#     print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+
+# ## Save the model
+# model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth"
+# torch.save(model, model_path)
+# print(f"Model saved to {model_path}")
+
+mse_loss_fn = nn.MSELoss()
+cosine_loss_fn = nn.CosineSimilarity(dim=1)
+alpha = 0.8
+
+print("Train model...")
+model.train()
+
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        # Calcular la pérdida combinada
+        mse_loss = mse_loss_fn(logits, labels)
+        cos_loss = 1 - cosine_loss_fn(logits, labels).mean()
+        loss = alpha * mse_loss + (1 - alpha) * cos_loss
+
+        # Backpropagation y optimización
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+--- Celda 9 ---
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+# Definir la función de pérdida y el optimizador
+# criterion = nn.CosineEmbeddingLoss(target=1.0)
+# criterion = nn.CrossEntropyLoss()
+criterion = nn.MSELoss()
+# criterion = nn.L1Loss()
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+
+print("Train model...")
+# Modo de entrenamiento
+model.train()
+
+# Ciclo de entrenamiento
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+        
+        # Cálculo de la pérdida
+        loss = criterion(logits, labels)
+        
+        # Backpropagation y optimización
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+
+## Save the model
+model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth"
+torch.save(model, model_path)
+print(f"Model saved to {model_path}")
+--- Celda 11 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+count = 0
+succes_count = 0
+print("--")
+
+model.eval()
+# for batch in dataloader_test:
+#     eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+    
+#     # Forward pass
+#     y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#     for i in range(len(y_pred)):
+#         label_pred = index.search(y_pred[i], 4)
+#         if label_pred[0] == labels[i] or label_pred[1] == labels[i] or label_pred[2] == labels[i] or label_pred[3] == labels[i]:
+#             succes_count += 1
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 10)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+
+
+
+--- Celda 12 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+count = 0
+succes_count = 0
+print("--")
+
+model.eval()
+# for batch in dataloader_test:
+#     eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+    
+#     # Forward pass
+#     y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#     for i in range(len(y_pred)):
+#         label_pred = index.search(y_pred[i], 4)
+#         if label_pred[0] == labels[i] or label_pred[1] == labels[i] or label_pred[2] == labels[i] or label_pred[3] == labels[i]:
+#             succes_count += 1
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 10)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+
+
+========================================
+NOTEBOOK: ./src/notebooks/3-AttentionModelTrain.ipynb
+========================================
+--- Celda 2 ---
+import sys
+import os
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../models/utils"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../models/"))
+src_path3 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path4 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+    sys.path.append(src_path3)
+    sys.path.append(src_path4)
+
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader, TensorDataset
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings, get_unique_labels_embedddings
+import numpy as np
+from models.AttentionEEG2EMBMdel import AttentionEEGToEmbeddingModel, split_eeg_vector, eval_model_as_classifier
+--- Celda 4 ---
+batch_size = 32
+epochs = 10
+learning_rate = 1e-4
+
+eeg_band_dim = 305
+general_dim = 7
+embedding_dim = 768
+nhead = 4
+dropout = 0.01
+--- Celda 6 ---
+import torch
+import torch.nn.functional as F
+
+csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+print("Getting data...")
+eeg_data, labels = load_all_data(csvs_path)
+x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels, 150)
+print("y_train", len(y_train))
+dict_counts = {}
+
+for i in range(len(y_train)):
+    if y_train[i] in dict_counts:
+        dict_counts[y_train[i]] += 1
+    else:
+        dict_counts[y_train[i]] = 1
+print("Unique labels in y_train:", len(dict_counts))
+print("Unique labels in y_train:", dict_counts)
+
+y = get_embeddings(y_train)
+
+
+resultados = list(map(split_eeg_vector, x_train))
+X_alfa, X_beta, X_gamma, X_theta, X_generales = zip(*resultados)
+
+X_alfa = np.array(X_alfa, dtype=np.float32)
+X_beta = np.array(X_beta, dtype=np.float32)
+X_gamma = np.array(X_gamma, dtype=np.float32)
+X_theta = np.array(X_theta, dtype=np.float32)
+X_generales = np.array(X_generales, dtype=np.float32)
+y = np.array(y, dtype=np.float32)
+y = y / np.linalg.norm(y, axis=1, keepdims=True)
+
+X_alfa = torch.tensor(X_alfa, dtype=torch.float32)
+X_beta = torch.tensor(X_beta, dtype=torch.float32)
+X_gamma = torch.tensor(X_gamma, dtype=torch.float32)
+X_theta = torch.tensor(X_theta, dtype=torch.float32)
+X_generales = torch.tensor(X_generales, dtype=torch.float32)
+y = torch.tensor(y, dtype=torch.float32)
+# y = F.normalize(y, p=2, dim=1)
+
+# index = FaissIndex(np.array(), 768, y_train)
+
+# print("X_alfa shape:", X_alfa.shape)
+# print("X_beta shape:", X_beta.shape)
+# print("X_gamma shape:", X_gamma.shape)
+# print("X_theta shape:", X_theta.shape)
+# print("X_generales shape:", X_generales.shape)
+# print("y shape:", y.shape)
+
+# Crear un DataLoader
+dataset = TensorDataset(X_alfa, X_beta, X_gamma, X_theta, X_generales, y)
+dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+--- Celda 8 ---
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+# Definir la función de pérdida y el optimizador
+# criterion = nn.CosineEmbeddingLoss(target=1.0)
+# criterion = nn.CrossEntropyLoss()
+criterion = nn.MSELoss()
+# criterion = nn.L1Loss()
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+
+print("Train model...")
+# Modo de entrenamiento
+model.train()
+
+# Ciclo de entrenamiento
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+        
+        # Cálculo de la pérdida
+        loss = criterion(logits, labels)
+        
+        # Backpropagation y optimización
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.10f}')
+    model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model150.pth"
+    torch.save(model, model_path)
+    print(f"Model saved to {model_path}")
+
+## Save the model
+--- Celda 10 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+count = 0
+succes_count = 0
+print("--")
+
+model.eval()
+# for batch in dataloader_test:
+#     eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+    
+#     # Forward pass
+#     y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#     for i in range(len(y_pred)):
+#         label_pred = index.search(y_pred[i], 4)
+#         if label_pred[0] == labels[i] or label_pred[1] == labels[i] or label_pred[2] == labels[i] or label_pred[3] == labels[i]:
+#             succes_count += 1
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 10)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+
+--- Celda 11 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+count = 0
+succes_count = 0
+print("--")
+
+model.eval()
+# for batch in dataloader_test:
+#     eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+    
+#     # Forward pass
+#     y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#     for i in range(len(y_pred)):
+#         label_pred = index.search(y_pred[i], 4)
+#         if label_pred[0] == labels[i] or label_pred[1] == labels[i] or label_pred[2] == labels[i] or label_pred[3] == labels[i]:
+#             succes_count += 1
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 10)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+--- Celda 13 ---
+import os
+from models.utils.checkpoints import save_checkpoint, load_checkpoint
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+epoch_to_load = 20  # Cambia esto al número de epoch que quieres cargar
+checkpoint_path_to_load = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention"
+modelLoaded = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+criterion = nn.MSELoss()
+# criterion = nn.L1Loss()
+# optimizer = optim.Adam(modelLoaded.parameters(), lr=1e-3)
+optimizer = optim.Adam(modelLoaded.parameters(), lr=0.007)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.1)
+
+
+# checkpoint = torch.load(checkpoint_path_to_load + f"/checkpoint_epoch_{epoch_to_load}.pth", map_location=torch.device('cpu'))  # o 'cuda'
+# modelLoaded.load_state_dict(checkpoint['model_state_dict'])
+# optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+# scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+start_epoch = 0
+# start_epoch = checkpoint['epoch']
+
+# checkpoint_dir = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention"
+# os.makedirs(checkpoint_dir, exist_ok=True)
+
+epochs = 5
+
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+        logits = modelLoaded(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        # logits = F.normalize(logits, p=2, dim=1)
+        loss = criterion(logits, labels)
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss}')
+    
+    # Guardar checkpoint
+    checkpoint_path = os.path.join(checkpoint_path_to_load, f"checkpoint_epoch_normalize_{start_epoch+epoch+1}.pth")
+    save_checkpoint(modelLoaded, optimizer, scheduler, avg_loss, start_epoch + epoch + 1, checkpoint_path)
+    print(f"Checkpoint saved to {checkpoint_path}")
+
+--- Celda 14 ---
+# Test by checkpoint
+# checkpoint_path_to_load = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/checkpoint_epoch_cosine_2.pth"
+# modelLoaded = AttentionEEGToEmbeddingModel(
+#     eeg_band_dim=eeg_band_dim,
+#     general_dim=general_dim,
+#     embedding_dim=embedding_dim,
+#     nhead=nhead,
+#     dropout=dropout
+# )
+
+# checkpoint = torch.load(checkpoint_path_to_load, map_location=torch.device('cpu'))  # o 'cuda'
+# modelLoaded.load_state_dict(checkpoint['model_state_dict'])
+# optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+# scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+# start_epoch = checkpoint['epoch']
+
+
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+# y_train_embeddings = get_embeddings(y_train)
+count = 0
+succes_count = 0
+print("--")
+
+modelLoaded.eval()
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = modelLoaded(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    y_pred = y_pred / np.linalg.norm(y_pred, keepdims=True)
+    
+    # y_pred = F.normalize(y_pred, p=2, dim=1)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 20)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+
+
+========================================
+NOTEBOOK: ./src/notebooks/3-AttentionModelTrainCosine.ipynb
+========================================
+--- Celda 2 ---
+import sys
+import os
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../models/utils"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../models/"))
+src_path3 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path4 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+    sys.path.append(src_path3)
+    sys.path.append(src_path4)
+
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader, TensorDataset
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings, get_embeddings_word2vec
+import numpy as np
+from models.AttentionEEG2EMBMdel import AttentionEEGToEmbeddingModel, split_eeg_vector, eval_model_as_classifier
+
+def normalize(x, eps=1e-8):
+    return x / (x.norm(dim=-1, keepdim=True) + eps)
+
+--- Celda 4 ---
+batch_size = 32
+epochs = 10
+learning_rate = 1e-4
+
+eeg_band_dim = 305
+general_dim = 7
+embedding_dim = 300
+nhead = 4
+dropout = 0.01
+--- Celda 6 ---
+import torch
+import torch.nn.functional as F
+
+csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+print("Getting data...")
+eeg_data, labels = load_all_data(csvs_path)
+x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels, 15, 50)
+print("y_train", len(y_train))
+dict_counts = {}
+
+for i in range(len(y_train)):
+    if y_train[i] in dict_counts:
+        dict_counts[y_train[i]] += 1
+    else:
+        dict_counts[y_train[i]] = 1
+print("Unique labels in y_train:", len(dict_counts))
+print("Unique labels in y_train:", dict_counts)
+
+y = get_embeddings_word2vec(y_train)
+
+
+resultados = list(map(split_eeg_vector, x_train))
+X_alfa, X_beta, X_gamma, X_theta, X_generales = zip(*resultados)
+
+X_alfa = np.array(X_alfa, dtype=np.float32)
+X_beta = np.array(X_beta, dtype=np.float32)
+X_gamma = np.array(X_gamma, dtype=np.float32)
+X_theta = np.array(X_theta, dtype=np.float32)
+X_generales = np.array(X_generales, dtype=np.float32)
+y = np.array(y, dtype=np.float32)
+y = y / np.linalg.norm(y, axis=1, keepdims=True)
+
+X_alfa = torch.tensor(X_alfa, dtype=torch.float32)
+X_beta = torch.tensor(X_beta, dtype=torch.float32)
+X_gamma = torch.tensor(X_gamma, dtype=torch.float32)
+X_theta = torch.tensor(X_theta, dtype=torch.float32)
+X_generales = torch.tensor(X_generales, dtype=torch.float32)
+y = torch.tensor(y, dtype=torch.float32)
+# y = F.normalize(y, p=2, dim=1)
+
+# index = FaissIndex(np.array(), 768, y_train)
+
+# print("X_alfa shape:", X_alfa.shape)
+# print("X_beta shape:", X_beta.shape)
+# print("X_gamma shape:", X_gamma.shape)
+# print("X_theta shape:", X_theta.shape)
+# print("X_generales shape:", X_generales.shape)
+# print("y shape:", y.shape)
+
+# Crear un DataLoader
+dataset = TensorDataset(X_alfa, X_beta, X_gamma, X_theta, X_generales, y)
+dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+--- Celda 8 ---
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch.optim as optim
+
+# Si hay GPU disponible -> usala, sino CPU
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+# Definí la loss
+criterion = nn.CosineEmbeddingLoss()
+optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+for epoch in range(epochs):
+    model.train()
+    total_loss = 0.0
+
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = (
+            eeg_alfa.to(device),
+            eeg_beta.to(device),
+            eeg_gamma.to(device),
+            eeg_theta.to(device),
+            general_features.to(device),
+            labels.to(device),
+        )
+
+        # Forward
+        pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        # Normalizamos con eps para evitar NaN
+        pred = F.normalize(pred, dim=1, eps=1e-8)
+        labels = F.normalize(labels, dim=1, eps=1e-8)
+
+        # Si alguna fila quedó NaN → la reemplazo por ceros
+        pred[torch.isnan(pred)] = 0.0
+        labels[torch.isnan(labels)] = 0.0
+
+        # CosineEmbeddingLoss necesita un vector de targets (1 = similares)
+        target = torch.ones(pred.size(0)).to(device)
+
+        loss = criterion(pred, labels, target)
+
+        # Backprop
+        optimizer.zero_grad()
+        loss.backward()
+
+        # Gradient clipping para evitar explosiones
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+
+        optimizer.step()
+
+        total_loss += loss.item()
+
+    avg_loss = total_loss / len(dataloader)
+    print(f"Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.4f}")
+
+--- Celda 9 ---
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+# mse_loss_fn = nn.MSELoss()
+# cosine_loss_fn = nn.CosineEmbeddingLoss()
+# alpha = 0.8
+
+# print("Train model...")
+# model.train()
+
+# for epoch in range(epochs):
+#     epoch_loss = 0.0
+#     for batch in dataloader:
+#         eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+#         # Forward pass
+#         logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#         # Calcular la pérdida combinada
+#         mse_loss = mse_loss_fn(logits, labels)
+#         cos_loss = 1 - cosine_loss_fn(logits, labels).mean()
+#         loss = alpha * mse_loss + (1 - alpha) * cos_loss
+
+#         # Backpropagation y optimización
+#         optimizer.zero_grad()
+#         loss.backward()
+#         optimizer.step()
+
+#         epoch_loss += loss.item()
+    
+#     avg_loss = epoch_loss / len(dataloader)
+#     scheduler.step(avg_loss)
+
+#     print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+
+# Solo CosineEmbeddingLoss
+cosine_loss_fn = nn.CosineEmbeddingLoss(margin=0.0)  # margin opcional
+# y_label = torch.ones(batch_size)  # todos positivos
+
+print("Train model...")
+model.train()
+
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        logits_norm = normalize(logits)
+        labels_norm = normalize(labels)
+
+        y_label = torch.ones(logits.size(0), device=logits.device)
+
+        # Calcular pérdida
+        loss = cosine_loss_fn(logits_norm, labels_norm, y_label)
+
+        # Backprop
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+
+# ## Save the model
+# model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth"
+# torch.save(model, model_path)
+# print(f"Model saved to {model_path}")
+--- Celda 10 ---
+# Opción A: CosineEmbeddingLoss con positivos y negativos
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+learning_rate = 1e-4
+
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=1)
+
+import torch
+import torch.nn.functional as F
+from torch.nn.functional import normalize
+
+model.train()
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        # Normalizamos
+        logits_norm = normalize(logits, p=2, dim=1)
+        labels_norm = normalize(labels, p=2, dim=1)
+
+        batch_size = logits.size(0)
+        loss_total = 0.0
+
+        for i in range(batch_size):
+            pred = logits_norm[i].unsqueeze(0)       # [1, embedding_dim]
+            pos = labels_norm[i].unsqueeze(0)        # [1, embedding_dim]
+
+            # Pérdida positiva
+            loss_pos = F.cosine_embedding_loss(pred, pos, torch.tensor([1.0], device=pred.device))
+
+            # Pérdidas negativas con el resto del batch
+            neg = labels_norm[torch.arange(batch_size) != i]       # [batch-1, emb_dim]
+            pred_neg = pred.repeat(batch_size-1, 1)
+            y_neg = -torch.ones(batch_size-1, device=pred.device)
+            loss_neg = F.cosine_embedding_loss(pred_neg, neg, y_neg)
+
+            loss_total += loss_pos + loss_neg
+
+        loss_total = loss_total / batch_size
+
+        # Backprop
+        optimizer.zero_grad()
+        loss_total.backward()
+        optimizer.step()
+        epoch_loss += loss_total.item()
+
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+--- Celda 11 ---
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+import torch
+import torch.nn.functional as F
+from torch.nn.functional import normalize
+
+temperature = 0.1
+
+model.train()
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+        # Normalizamos
+        logits_norm = normalize(logits, p=2, dim=1)
+        labels_norm = normalize(labels, p=2, dim=1)
+
+        # Matriz de similitudes coseno
+        sim_matrix = torch.matmul(logits_norm, labels_norm.T) / temperature  # [batch, batch]
+
+        # Cada predicción i debería estar más cerca del embedding i
+        target = torch.arange(logits.size(0), device=logits.device)
+        loss = F.cross_entropy(sim_matrix, target)
+
+        # Backprop
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        epoch_loss += loss.item()
+
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+--- Celda 12 ---
+model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth"
+torch.save(model, model_path)
+print(f"Model saved to {model_path}")
+--- Celda 14 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+from sklearn.metrics.pairwise import cosine_similarity
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=False)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+# index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+# y_train_embeddings = normalize(y_train_embeddings).numpy()
+# Construir índice por etiqueta única
+labels_unique = sorted(set(y_train))
+embeds_unique = get_embeddings_word2vec(labels_unique)                 # 1 embedding por palabra
+print("Embeds unique shape:", embeds_unique)
+embeds_unique = embeds_unique / np.linalg.norm(embeds_unique, axis=1, keepdims=True)
+
+index = FaissIndex(embeds_unique, 300, labels_unique, 'IP')
+
+# index = FaissIndex(y_train_embeddings, 768, y_train, 'IP')
+# count = 0
+# succes_count = 0
+# print("--")
+
+# print("Index shape:", y_train_embeddings.shape)
+# print("First 5 norms:", np.linalg.norm(y_train_embeddings[:5], axis=1))
+
+# model.eval()
+# for batch_idx, batch in enumerate(dataloader_test):
+#     eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+#     # Forward pass
+#     y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+#     # y_pred_norm = y_pred.detach().numpy() / np.linalg.norm(y_pred.detach().numpy(), axis=1, keepdims=True)
+
+#     # y_pred_norm = normalize(y_pred)
+#     # y_pred_norm = y_pred
+#     # sims = cosine_similarity(y_pred_norm.detach().numpy())
+#     # print("Mean cosine sim:", sims.mean())
+#     for i in range(len(y_pred)):
+#         global_idx = batch_idx * batch_size + i
+#         true_label = labels_test_text[global_idx]  # string
+
+#         label_pred = index.search(y_pred[i], 20)  # devuelve top 10 predicciones
+#         # print(label_pred)
+#         if true_label in label_pred:
+#             print(f"True label: {true_label}, Predicted labels: {label_pred}")
+#             succes_count += 1
+#         count += 1
+# print(f'Count: {count}')
+# print(f'Success count: {succes_count}')
+# print(f'Top 10 Accuracy: {succes_count/count}')
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Eval en:", device)
+
+# Pasar modelo a eval y a device
+model.eval()
+model.to(device)
+
+count = 0
+succes_count = 0
+print("--")
+
+print("Index shape:", embeds_unique.shape)
+print("First 5 norms:", np.linalg.norm(embeds_unique[:5], axis=1))
+
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+
+    # Mover al device
+    eeg_alfa = eeg_alfa.to(device)
+    eeg_beta = eeg_beta.to(device)
+    eeg_gamma = eeg_gamma.to(device)
+    eeg_theta = eeg_theta.to(device)
+    general_features = general_features.to(device)
+
+    # Forward pass -> embeddings predichos
+
+    for i in range(len(batch)):
+        alfa_embedded = eeg_alfa[i].unsqueeze(0)         # (1, 305)
+        beta_embedded = eeg_beta[i].unsqueeze(0)         # (1, 305)
+        gamma_embedded = eeg_gamma[i].unsqueeze(0)       # (1, 305)
+        theta_embedded = eeg_theta[i].unsqueeze(0)       # (1, 305)
+        general_embedded = general_features[i].unsqueeze(0)  # (1, general_dim)
+
+        y_pred = model(alfa_embedded, beta_embedded, gamma_embedded, theta_embedded, general_embedded)
+        # y_pred = model(eeg_alfa[i], eeg_beta[i], eeg_gamma[i], eeg_theta[i], general_features[i])  # (batch, 300)
+
+        # Normalizar embeddings a norma 1 (para sim. coseno con IndexFlatIP)
+        # Normalizar embeddings a norma 1 (para sim. coseno con IndexFlatIP)
+        y_pred_norm = torch.nn.functional.normalize(y_pred, dim=1)
+
+        # Convertir a numpy en CPU y asegurarse dtype float32
+        y_pred_np = y_pred_norm.detach().cpu().numpy().astype(np.float32)
+
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+        # print("y_pred:", y_pred)
+        label_pred = index.search(y_pred[0], 20)  # top 20 más cercanos
+
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Top 20 Accuracy: {succes_count/count:.4f}')
+
+--- Celda 15 ---
+model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=False)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+# index = FaissIndex(np.array(y_train_embeddings), 768, y_train)
+y_train_embeddings = normalize(y_train_embeddings).numpy()
+index = FaissIndex(y_train_embeddings, 768, y_train, 'IP')
+count = 0
+succes_count = 0
+print("--")
+
+
+model.eval()
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    y_pred_norm = normalize(y_pred)
+
+    for i in range(len(y_pred_norm)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred_norm[i], 20)  # devuelve top 10 predicciones
+        # print(label_pred)
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Top 10 Accuracy: {succes_count/count}')
+
+
+========================================
+NOTEBOOK: ./src/notebooks/3-AttentionModelTrainMSELoss.ipynb
+========================================
+--- Celda 2 ---
+import sys
+import os
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../models/utils"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../models/"))
+src_path3 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path4 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+    sys.path.append(src_path3)
+    sys.path.append(src_path4)
+
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader, TensorDataset
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings, get_unique_labels_embedddings
+import numpy as np
+from models.AttentionEEG2EMBMdel import AttentionEEGToEmbeddingModel, split_eeg_vector, eval_model_as_classifier
+--- Celda 4 ---
+batch_size = 32
+epochs = 10
+learning_rate = 1e-4
+
+eeg_band_dim = 305
+general_dim = 7
+embedding_dim = 768
+nhead = 4
+dropout = 0.01
+--- Celda 6 ---
+import torch
+import torch.nn.functional as F
+
+csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+print("Getting data...")
+eeg_data, labels = load_all_data(csvs_path)
+x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels, 15, 50)
+print("y_train", len(y_train))
+dict_counts = {}
+
+for i in range(len(y_train)):
+    if y_train[i] in dict_counts:
+        dict_counts[y_train[i]] += 1
+    else:
+        dict_counts[y_train[i]] = 1
+print("Unique labels in y_train:", len(dict_counts))
+print("Unique labels in y_train:", dict_counts)
+
+y = get_embeddings(y_train)
+
+
+resultados = list(map(split_eeg_vector, x_train))
+X_alfa, X_beta, X_gamma, X_theta, X_generales = zip(*resultados)
+
+X_alfa = np.array(X_alfa, dtype=np.float32)
+X_beta = np.array(X_beta, dtype=np.float32)
+X_gamma = np.array(X_gamma, dtype=np.float32)
+X_theta = np.array(X_theta, dtype=np.float32)
+X_generales = np.array(X_generales, dtype=np.float32)
+y = np.array(y, dtype=np.float32)
+# y = y / np.linalg.norm(y, axis=1, keepdims=True)
+
+X_alfa = torch.tensor(X_alfa, dtype=torch.float32)
+X_beta = torch.tensor(X_beta, dtype=torch.float32)
+X_gamma = torch.tensor(X_gamma, dtype=torch.float32)
+X_theta = torch.tensor(X_theta, dtype=torch.float32)
+X_generales = torch.tensor(X_generales, dtype=torch.float32)
+y = torch.tensor(y, dtype=torch.float32)
+# y = F.normalize(y, p=2, dim=1)
+
+# index = FaissIndex(np.array(), 768, y_train)
+
+# print("X_alfa shape:", X_alfa.shape)
+# print("X_beta shape:", X_beta.shape)
+# print("X_gamma shape:", X_gamma.shape)
+# print("X_theta shape:", X_theta.shape)
+# print("X_generales shape:", X_generales.shape)
+# print("y shape:", y.shape)
+
+# Crear un DataLoader
+dataset = TensorDataset(X_alfa, X_beta, X_gamma, X_theta, X_generales, y)
+dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+--- Celda 8 ---
+# Crear una instancia del modelo
+model = AttentionEEGToEmbeddingModel(
+    eeg_band_dim=eeg_band_dim,
+    general_dim=general_dim,
+    embedding_dim=embedding_dim,
+    nhead=nhead,
+    dropout=dropout
+)
+
+from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+criterion = nn.MSELoss()
+# criterion = nn.L1Loss()
+optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+
+print("Train model...")
+# Modo de entrenamiento
+model.train()
+
+# Ciclo de entrenamiento
+for epoch in range(epochs):
+    epoch_loss = 0.0
+    for batch in dataloader:
+        eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+        # Forward pass
+        logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+        
+        # Cálculo de la pérdida
+        loss = criterion(logits, labels)
+        
+        # Backpropagation y optimización
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        
+        epoch_loss += loss.item()
+    
+    avg_loss = epoch_loss / len(dataloader)
+    scheduler.step(avg_loss)
+
+    print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.8f}')
+
+# ## Save the model
+# model_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth"
+# torch.save(model, model_path)
+# print(f"Model saved to {model_path}")
+--- Celda 10 ---
+# model = torch.load("/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/src/checkpoints/attention/model.pth")
+
+# y_test_embeddings = get_embeddings(y_test)
+# Evaluar el modelo como clasificador
+from models.utils.FaissIndexer import FaissIndex
+
+resultados_test = list(map(split_eeg_vector, x_test))
+X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test = zip(*resultados_test)
+
+X_alfa_test = np.array(X_alfa_test, dtype=np.float32)
+X_beta_test = np.array(X_beta_test, dtype=np.float32)
+X_gamma_test = np.array(X_gamma_test, dtype=np.float32)
+X_theta_test = np.array(X_theta_test, dtype=np.float32)
+X_generales_test = np.array(X_generales_test, dtype=np.float32)
+# y_test = np.array(y_test, dtype=np.float32)
+
+X_alfa_test = torch.tensor(X_alfa_test, dtype=torch.float32)
+X_beta_test = torch.tensor(X_beta_test, dtype=torch.float32)
+X_gamma_test = torch.tensor(X_gamma_test, dtype=torch.float32)
+X_theta_test = torch.tensor(X_theta_test, dtype=torch.float32)
+X_generales_test = torch.tensor(X_generales_test, dtype=torch.float32)
+# y_test = torch.tensor(y_test, dtype=torch.float32)
+
+# y_test_tensor = torch.tensor(y_test, dtype=torch.float32)
+dataset_test = TensorDataset(X_alfa_test, X_beta_test, X_gamma_test, X_theta_test, X_generales_test)
+dataloader_test = DataLoader(dataset_test, batch_size=batch_size, shuffle=True)
+
+# Guardás los labels en texto por separado
+labels_test_text = y_test  # lista de strings
+
+y_train_embeddings = y
+
+index = FaissIndex(np.array(y_train_embeddings), 768, y_train, "L2")
+count = 0
+succes_count = 0
+print("--")
+
+model.eval()
+for batch_idx, batch in enumerate(dataloader_test):
+    eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features = batch
+    
+    # Forward pass
+    y_pred = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+
+    for i in range(len(y_pred)):
+        global_idx = batch_idx * batch_size + i
+        true_label = labels_test_text[global_idx]  # string
+
+        label_pred = index.search(y_pred[i], 10)  # devuelve top 4 predicciones
+        if true_label in label_pred:
+            print(f"True label: {true_label}, Predicted labels: {label_pred}")
+            succes_count += 1
+        count += 1
+print(f'Count: {count}')
+print(f'Success count: {succes_count}')
+print(f'Accuracy: {succes_count/count}')
+
+
+========================================
+NOTEBOOK: ./src/notebooks/Clustering.ipynb
+========================================
+--- Celda 0 ---
+import sys
+import os
+import matplotlib.pyplot as plt
+%matplotlib inline
+src_path = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing/helpers"))
+src_path1 = os.path.abspath(os.path.join(os.getcwd(), "../preprocessing"))
+src_path2 = os.path.abspath(os.path.join(os.getcwd(), "../"))
+if src_path not in sys.path:
+    sys.path.append(src_path)
+    sys.path.append(src_path1)
+    sys.path.append(src_path2)
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+from preprocessing.helpers.data_loading_helpers import clean_word
+from utils import preproccessDataFrameWords
+--- Celda 1 ---
+# from sklearn.preprocessing import StandardScaler
+
+# scaler = StandardScaler()
+
+input_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+file_names = get_file_names(input_path)
+stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 'won', "won't", 'wouldn', "wouldn't", "III", "mr", "0-3", "828-447", "II", "p-38", "us","the"]
+# Columnas a ignorar
+columns_to_exclude = {'word', 'FFD', 'GD', 'GPT', 'TRT', 'nFix', 'word_idx'}
+
+# Listas para almacenar todos los datos
+all_eeg_vectors = []
+all_words = []
+
+# Recorrer todos los archivos
+df = pd.read_csv(os.path.join(input_path, file_names[0]))
+
+# Seleccionar sólo columnas válidas (las que no están en columns_to_exclude)
+eeg_columns = [col for col in df.columns if col not in columns_to_exclude]
+
+filtered_df = preproccessDataFrameWords(df, 5, 100, True)
+
+eeg_data = filtered_df[eeg_columns].values.astype(float)
+words = np.array(filtered_df['word'].values)
+
+all_eeg_vectors.append(eeg_data)
+all_words.append(words)
+
+# Concatenar todo
+X = np.vstack(all_eeg_vectors)  # Vectores EEG
+y = np.hstack(all_words)         # Palabras
+y_str = np.array(y, dtype=str)
+palabras_unicas = np.unique(y_str)
+# print(palabras_unicas)
+print(", ".join(map(str, palabras_unicas)))
+
+cantidad_unicas = len(palabras_unicas)
+
+X = pd.DataFrame(X).apply(pd.to_numeric, errors='coerce').values
+mask = ~np.isnan(X).any(axis=1)
+X = X[mask]
+y = y[mask]
+
+print(f"Shape total de X: {X.shape}")
+print(f"Cantidad total de palabras: {y.shape}")
+print(f"Cantidad de palabras únicas: {cantidad_unicas}")
+--- Celda 2 ---
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, Normalizer
+from sklearn.metrics import silhouette_score
+from sklearn.metrics.pairwise import pairwise_distances
+import umap
+import matplotlib.pyplot as plt
+import seaborn as sns
+import numpy as np
+
+# ---------- Normalización ----------
+# Elegí una técnica de normalización (podés probar otras también)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+# X_scaled = X
+
+# ---------- Definir distancia personalizada ----------
+# Algunas métricas posibles: 'euclidean', 'cosine', 'manhattan'
+distance_metric = 'euclidean'  # Podés probar con otras
+
+# Usar KMeans con una métrica de distancia personalizada
+# KMeans usa solo euclidiana, pero podemos transformar X para que se aproxime a otra
+if distance_metric == 'cosine':
+    normalizer = Normalizer()
+    X_scaled = normalizer.fit_transform(X)
+
+# ---------- Clustering ----------
+# n_clusters = 10
+for i in range(100):
+    n_clusters = 50  # Ajusta el número de clusters según tus necesidades
+    kmeans = KMeans(n_clusters=n_clusters, random_state=i)
+    labels = kmeans.fit_predict(X_scaled)
+
+# ---------- Evaluación ----------
+    score = silhouette_score(X_scaled, labels, metric=distance_metric)
+    print(f"Silhouette score  {i} ({distance_metric}): {score:.4f}")
+
+# ---------- Visualización ----------
+reducer = umap.UMAP(random_state=42)
+X_umap = reducer.fit_transform(X_scaled)
+
+plt.figure(figsize=(12, 8))
+sns.scatterplot(x=X_umap[:, 0], y=X_umap[:, 1], hue=labels, palette='tab10', legend='full', s=50)
+# for i, palabra in enumerate(y): # Agrega los labels a las palabras, si son muchas se verá muy borroso
+#     plt.text(
+#         X_umap[i, 0],
+#         X_umap[i, 1],
+#         palabra,
+#         fontsize=8,
+#         alpha=0.6
+#     )
+plt.title(f'Clustering con KMeans ({distance_metric}) - UMAP')
+plt.xlabel('UMAP 1')
+plt.ylabel('UMAP 2')
+plt.grid(True)
+plt.legend(title='Cluster')
+plt.show()
+
+--- Celda 3 ---
+import pandas as pd
+
+# Crear DataFrame con información completa
+df_clusters = pd.DataFrame({
+    'Palabra': y,
+    'Cluster': labels
+})
+
+cluster_id = 4
+palabras_en_cluster = df_clusters[df_clusters['Cluster'] == cluster_id]['Palabra']
+print(f"Palabras en el cluster {cluster_id}:")
+print(palabras_en_cluster.unique())
+--- Celda 4 ---
+for c in sorted(df_clusters['Cluster'].unique()):
+    palabras = df_clusters[df_clusters['Cluster'] == c]['Palabra'].unique()
+    print(f"\nCluster {c} ({len(palabras)} palabras):")
+    print(", ".join(palabras))
+
+
+========================================
+NOTEBOOK: ./src/notebooks/Enhanced_Data_Analysis.ipynb
+========================================
+--- Celda 1 ---
+import sys, os
+sys.path.append(os.path.abspath(os.path.join(os.getcwd(), '..')))
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+import umap
+import hdbscan
+from scipy import stats
+import seaborn as sns
+
+# Configuración de estilo
+plt.style.use('ggplot')
+
+--- Celda 3 ---
+from preprocessing.helpers.read_matlab_files_to_csv import get_file_names
+input_path = '/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/'
+file_names = get_file_names(input_path)
+# Aquí cargarías los datos en un DataFrame
+all_data = []
+for file_name in file_names:
+    df = pd.read_csv(os.path.join(input_path, file_name))
+    all_data.append(df)
+data = pd.concat(all_data, ignore_index=True)
+
+--- Celda 5 ---
+# Descripción de los datos
+print(data.describe())
+# Distribución de palabras
+word_counts = data['word'].value_counts()
+word_counts.plot(kind='bar', figsize=(14, 6))
+plt.title('Distribución de palabras')
+plt.xlabel('Palabras')
+plt.ylabel('Frecuencia')
+plt.show()
+
+--- Celda 7 ---
+# Matriz de correlación
+correlation_matrix = data.corr()
+plt.figure(figsize=(12, 8))
+sns.heatmap(correlation_matrix, annot=True, fmt='.2f', cmap='coolwarm')
+plt.title('Matriz de Correlación')
+plt.show()
+
+--- Celda 9 ---
+# Aplicar PCA
+pca = PCA(n_components=2)
+principal_components = pca.fit_transform(data.select_dtypes(include=[np.number]))
+plt.figure(figsize=(10, 6))
+plt.scatter(principal_components[:, 0], principal_components[:, 1], alpha=0.5)
+plt.title('PCA de los datos EEG')
+plt.xlabel('Componente Principal 1')
+plt.ylabel('Componente Principal 2')
+plt.show()
+
+--- Celda 11 ---
+# Aplicar UMAP
+reducer = umap.UMAP()
+embedding = reducer.fit_transform(data.select_dtypes(include=[np.number]))
+plt.figure(figsize=(10, 6))
+plt.scatter(embedding[:, 0], embedding[:, 1], alpha=0.5)
+plt.title('UMAP de los datos EEG')
+plt.xlabel('UMAP 1')
+plt.ylabel('UMAP 2')
+plt.show()
+
+--- Celda 13 ---
+# Aplicar HDBSCAN
+clusterer = hdbscan.HDBSCAN(min_cluster_size=30)
+cluster_labels = clusterer.fit_predict(embedding)
+plt.figure(figsize=(10, 6))
+plt.scatter(embedding[:, 0], embedding[:, 1], c=cluster_labels, cmap='Spectral', alpha=0.5)
+plt.title('Clustering de los datos EEG')
+plt.xlabel('UMAP 1')
+plt.ylabel('UMAP 2')
+plt.show()
+
+
+
+========================================
+SCRIPT: ./src/models/AttentionEEG2EMBMdel.py
+========================================
+import torch.nn as nn
+import torch
+from sklearn.metrics.pairwise import cosine_similarity
+from models.utils.FaissIndexer import FaissIndex
+import numpy as np
+from models.utils.preprocessing import train_test_split_eeg_data, load_all_data, get_embeddings
+
+# Modelo para convertir datos de EEG a embeddings
+class AttentionEEGToEmbeddingModel(nn.Module):
+    def __init__(self, eeg_band_dim, general_dim, embedding_dim, nhead=4, dropout=0.1):
+        super(AttentionEEGToEmbeddingModel, self).__init__()
+        
+        self.embedding_dim = embedding_dim
+        self.num_bands = 4  # alfa, beta, gamma, theta
+        
+        # Embedding para cada banda de frecuencia
+        self.band_embeddings = nn.Linear(eeg_band_dim, embedding_dim)
+        
+        # Positional embeddings para las bandas (opcional, puede ayudar a diferenciar las bandas)
+        self.positional_embeddings = nn.Parameter(torch.zeros(1, self.num_bands, embedding_dim))
+        
+        # Capa de MultiheadAttention
+        self.multihead_attn = nn.MultiheadAttention(embed_dim=embedding_dim, num_heads=nhead, dropout=dropout, batch_first=True)
+        
+        # Normalización y Dropout
+        self.norm1 = nn.LayerNorm(embedding_dim)
+        self.dropout1 = nn.Dropout(dropout)
+        
+        # Feed Forward Network
+        self.ffn = nn.Sequential(
+            nn.Linear(embedding_dim, embedding_dim * 4),
+            nn.ReLU(),
+            nn.Linear(embedding_dim * 4, embedding_dim),
+            nn.Dropout(dropout)
+        )
+        
+        self.norm2 = nn.LayerNorm(embedding_dim)
+        self.dropout2 = nn.Dropout(dropout)
+        
+        # Embedding para características generales
+        self.general_embedding = nn.Linear(general_dim, embedding_dim)
+        
+        # Capa de combinación
+        # self.combination = nn.Linear(embedding_dim * (self.num_bands + 1), embedding_dim * 2)
+        self.combination = nn.Linear(embedding_dim * 2, embedding_dim * 2)
+
+        self.relu = nn.ReLU()
+        self.dropout_comb = nn.Dropout(dropout)
+        
+        # Capa final para clasificación
+        # self.classifier = nn.Sequential(
+        #     nn.Linear(embedding_dim * 2, 512),
+        #     nn.ReLU(),
+        #     nn.Dropout(dropout),
+        #     nn.Linear(512, num_classes)
+        # )
+        self.output_layer = nn.Linear(embedding_dim * 2, embedding_dim)  # Embedding en la salida
+
+        
+    def forward(self, eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features):
+        """
+        Parámetros:
+        - eeg_alfa, eeg_beta, eeg_gamma, eeg_theta: (batch_size, eeg_band_dim)
+        - general_features: (batch_size, general_dim)
+        
+        Retorna:
+        - logits: (batch_size, num_classes)
+        """
+        batch_size = eeg_alfa.size(0)
+        
+        # Concatenar las bandas de frecuencia en una secuencia
+        bands = torch.stack([eeg_alfa, eeg_beta, eeg_gamma, eeg_theta], dim=1)  # (batch_size, num_bands, eeg_band_dim)
+        
+        # Aplicar embedding a cada banda
+        bands_embedded = self.band_embeddings(bands)  # (batch_size, num_bands, embedding_dim)
+        
+        # Añadir embeddings posicionales (opcional)
+        bands_embedded = bands_embedded + self.positional_embeddings  # Broadcasting
+        
+        # Aplicar MultiheadAttention
+        attn_output, attn_weights = self.multihead_attn(bands_embedded, bands_embedded, bands_embedded)  # (batch_size, num_bands, embedding_dim)
+        
+        # Residual connection + normalization
+        bands_embedded = self.norm1(bands_embedded + self.dropout1(attn_output))  # (batch_size, num_bands, embedding_dim)
+        
+        # Feed Forward Network
+        ffn_output = self.ffn(bands_embedded)  # (batch_size, num_bands, embedding_dim)
+        
+        # Residual connection + normalization
+        bands_embedded = self.norm2(bands_embedded + self.dropout2(ffn_output))  # (batch_size, num_bands, embedding_dim)
+        
+        # Pooling: Promediar las bandas
+        bands_pooled = torch.mean(bands_embedded, dim=1)  # (batch_size, embedding_dim)
+        
+        # Embedding de características generales
+        general_embedded = self.general_embedding(general_features)  # (batch_size, embedding_dim)
+        
+        # Concatenar las representaciones
+        combined = torch.cat([bands_pooled, general_embedded], dim=1)  # (batch_size, embedding_dim * 2)
+        
+        # Opcional: Puedes añadir una capa adicional de atención aquí si lo deseas
+        
+        # Pasar por la capa de combinación
+        combined = self.combination(combined)  # (batch_size, embedding_dim * 2)
+        combined = self.relu(combined)
+        combined = self.dropout_comb(combined)
+        
+        # Clasificación
+        # logits = self.classifier(combined)  # (batch_size, num_classes)
+        embedding_output = self.output_layer(combined)  # (batch_size, embedding_dim)
+        return embedding_output
+        
+        return logits
+
+def train_model_to_embedding(dataloader, eeg_data, word_embeddings, epochs, lr):
+    eeg_dim = eeg_data.shape[1]
+    embedding_dim = word_embeddings.shape[1]
+    # embedding_dim = 768
+    eeg_model = AttentionEEGToEmbeddingModel(eeg_dim, embedding_dim)
+
+    # Definir la función de pérdida y el optimizador
+    criterion = nn.CosineEmbeddingLoss()
+    # criterion = nn.CrossEntropyLoss()
+    # criterion = nn.MSELoss()
+    # criterion = nn.L1Loss()
+    optimizer = torch.optim.AdamW(eeg_model.parameters(), lr=lr)
+    # target = torch.ones(len(eeg_embeddings))
+
+    # Entrenar el modelo de EEG a embedding
+    eeg_model.train()
+    for epoch in range(epochs):
+        for batch in dataloader:
+            eeg_input, target_embeddings = batch
+            alfa_embedded, beta_embedded, gamma_embedded, theta_embedded, general_embedded = eeg_input
+            optimizer.zero_grad()
+            eeg_embeddings = eeg_model(alfa_embedded, beta_embedded, gamma_embedded, theta_embedded, general_embedded)
+            loss = criterion(eeg_embeddings, target_embeddings)
+            loss.backward()
+            optimizer.step()
+        print(f'Epoch: {epoch}, MSE Loss: {loss.item()}')
+
+    return eeg_model
+
+
+def split_eeg_vector(x):
+    """
+    Separa un vector EEG en sus bandas alfa, beta, gamma, theta y las características generales.
+
+    Parámetros:
+    - x: Tensor de forma (305*4 + 7,), donde:
+      * Las primeras 305*4 posiciones son las bandas (alfa, beta, gamma, theta).
+      * Las últimas 7 posiciones son los datos generales.
+
+    Retorna:
+    - eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features
+    """
+    eeg_alfa = x[:305]        # Primera banda (305 elementos)
+    eeg_beta = x[305:610]     # Segunda banda (305 elementos)
+    eeg_gamma = x[610:915]    # Tercera banda (305 elementos)
+    eeg_theta = x[915:1220]   # Cuarta banda (305 elementos)
+    general_features = x[1220:1227]  # Últimos 7 elementos
+
+    return eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features
+
+###############################################################
+# import torch
+# import torch.nn as nn
+# import torch.optim as optim
+# from torch.utils.data import DataLoader, TensorDataset
+
+# # Supongamos que tienes datos preprocesados
+# # Aquí generamos datos simulados para ilustrar
+
+# # Parámetros
+# batch_size = 32
+# epochs = 100
+# learning_rate = 1e-4
+# num_classes = 5
+
+# eeg_band_dim = 305
+# eeg_band_dim = 305
+# eeg_band_dim = 305
+# eeg_band_dim = 305
+# general_dim = 10
+
+# embedding_dim = 768
+# nhead = 4
+# dropout = 0.01
+
+# # Datos simulados
+# # X_alfa = torch.randn(1000, eeg_band_dim)
+# # X_beta = torch.randn(1000, eeg_band_dim)
+# # X_gamma = torch.randn(1000, eeg_band_dim)
+# # X_theta = torch.randn(1000, eeg_band_dim)
+# # X_generales = torch.randn(1000, general_dim)
+# # y = torch.randint(0, num_classes, (250,))  # Etiquetas de 0 a num_classes-1
+
+# csvs_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+# print("Getting data...")
+# eeg_data, labels = load_all_data(csvs_path)
+# x_train, y_train, x_test, y_test = train_test_split_eeg_data(eeg_data, labels)
+# y = get_embeddings(y_train)
+
+# # X_alfa, X_beta, X_gamma, X_theta, X_generales = split_eeg_vector(x_train)
+# resultados = list(map(split_eeg_vector, x_train))
+# X_alfa, X_beta, X_gamma, X_theta, X_generales = zip(*resultados)
+
+# X_alfa = np.array(X_alfa, dtype=np.float32)
+# X_beta = np.array(X_beta, dtype=np.float32)
+# X_gamma = np.array(X_gamma, dtype=np.float32)
+# X_theta = np.array(X_theta, dtype=np.float32)
+# X_generales = np.array(X_generales, dtype=np.float32)
+# y = np.array(y, dtype=np.float32)
+
+# X_alfa = torch.tensor(X_alfa, dtype=torch.float32)
+# X_beta = torch.tensor(X_beta, dtype=torch.float32)
+# X_gamma = torch.tensor(X_gamma, dtype=torch.float32)
+# X_theta = torch.tensor(X_theta, dtype=torch.float32)
+# X_generales = torch.tensor(X_generales, dtype=torch.float32)
+# y = torch.tensor(y, dtype=torch.float32)
+
+# print("X_alfa shape:", X_alfa.shape)
+# print("X_beta shape:", X_beta.shape)
+# print("X_gamma shape:", X_gamma.shape)
+# print("X_theta shape:", X_theta.shape)
+# print("X_generales shape:", X_generales.shape)
+# print("y shape:", y.shape)
+
+# # Crear un DataLoader
+# dataset = TensorDataset(X_alfa, X_beta, X_gamma, X_theta, X_generales, y)
+# dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+
+# # Crear una instancia del modelo
+# model = AttentionEEGToEmbeddingModel(
+#     eeg_band_dim=eeg_band_dim,
+#     general_dim=general_dim,
+#     embedding_dim=embedding_dim,
+#     num_classes=num_classes,
+#     nhead=nhead,
+#     dropout=dropout
+# )
+
+# from torch.optim.lr_scheduler import ReduceLROnPlateau
+
+# # Definir la función de pérdida y el optimizador
+# # criterion = nn.CosineEmbeddingLoss(target=1.0)
+# # criterion = nn.CrossEntropyLoss()
+# criterion = nn.MSELoss()
+# # criterion = nn.L1Loss()
+# optimizer = optim.Adam(model.parameters(), lr=learning_rate)
+# scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=3)
+
+
+# print("Train model...")
+# # Modo de entrenamiento
+# model.train()
+
+# # Ciclo de entrenamiento
+# for epoch in range(epochs):
+#     epoch_loss = 0.0
+#     for batch in dataloader:
+#         eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features, labels = batch
+        
+#         # Forward pass
+#         logits = model(eeg_alfa, eeg_beta, eeg_gamma, eeg_theta, general_features)
+        
+#         # Cálculo de la pérdida
+#         loss = criterion(logits, labels)
+        
+#         # Backpropagation y optimización
+#         optimizer.zero_grad()
+#         loss.backward()
+#         optimizer.step()
+        
+#         epoch_loss += loss.item()
+    
+#     avg_loss = epoch_loss / len(dataloader)
+#     scheduler.step(avg_loss)
+
+#     print(f'Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.4f}')
+
+def eval_model_as_classifier(model, x_test, y_test, unique_labels_embeddings, unique_labels):
+    # Calcular el embedding de la entrada
+    # Buscar el embeddings con menor similitud semántica con los embeddings de los labels
+    # Se supone que si el label es el mismo embedding para todos.
+    # Comparar el label real con el obtenido por el embedding
+    # Si es el mismo, es un acierto, si no, no es un acierto.
+    index = FaissIndex(np.array(unique_labels_embeddings), 768, unique_labels)
+    count = 0
+    succes_count = 0
+    print("--")
+    model.eval()
+    for i in range(len(x_test)):
+        count += 1
+        alfa_embedded, beta_embedded, gamma_embedded, theta_embedded, general_embedded = x_test[i] 
+        y_pred = model(alfa_embedded, beta_embedded, gamma_embedded, theta_embedded, general_embedded)
+        #label_pred = get_min_dist(y_pred, unique_labels_embeddings, unique_labels)
+        label_pred = index.search(y_pred, 4)
+        #print(f'Predicted labels: {label_pred} - Y_label: {y_test[i]}')
+        if label_pred[0] == y_test[i] or label_pred[1] == y_test[i] or label_pred[2] == y_test[i] or label_pred[3] == y_test[i]:
+        # if label_pred[0] == y_test[i]:
+            succes_count += 1
+    print(f'Count: {count}')
+    print(f'Success count: {succes_count}')
+    print(f'Accuracy: {succes_count/count}')
+
+
+def get_min_dist(y_pred, unique_labels_embeddings, unique_labels):
+    max_sim = 0
+    index_max = -1 
+    for i in range(len(unique_labels_embeddings)):
+        sim = cosine_similarity([y_pred.detach().numpy()], [unique_labels_embeddings[i].detach().numpy()])
+        if (sim > max_sim):
+            max_sim = sim
+            index_max = i
+    return unique_labels[index_max]
+    
+
+
+========================================
+SCRIPT: ./src/models/EEGToEmbeddingModel.py
+========================================
+import torch.nn as nn
+import torch
+from sklearn.metrics.pairwise import cosine_similarity
+from utils.FaissIndexer import FaissIndex
+import numpy as np
+from torch.nn import TransformerEncoder, TransformerEncoderLayer
+from torch.utils.data import DataLoader, TensorDataset
+
+# Definir un modelo para convertir datos de EEG a embeddings
+class EEGToEmbeddingModel(nn.Module):
+    def __init__(self, eeg_dim, embedding_dim):
+        super(EEGToEmbeddingModel, self).__init__()
+        self.embedding = nn.Sequential(
+            nn.Linear(eeg_dim, 512),
+            nn.ReLU(),
+            nn.Dropout(0.2),
+            nn.Linear(512, 256),
+            nn.ReLU(),
+            nn.Linear(256, embedding_dim)
+        )
+    
+    # def forward(self, eeg_input):
+    #     return self.eeg_encoder(eeg_input)
+    # def __init__(self, eeg_dim, embedding_dim, nhead=4, num_layers=2):
+    #     super(EEGToEmbeddingModel, self).__init__()
+    #     self.embedding = nn.Linear(eeg_dim, embedding_dim)
+    #     encoder_layers = TransformerEncoderLayer(embedding_dim, nhead, dim_feedforward=512)
+    #     self.transformer_encoder = TransformerEncoder(encoder_layers, num_layers)
+    #     # self.fc = nn.Linear(embedding_dim, embedding_dim)
+    
+    def forward(self, eeg_input):
+        x = self.embedding(eeg_input)  # shape: (batch_size, seq_length, embedding_dim)
+        # x = self.transformer_encoder(x)  # shape: (batch_size, seq_length, embedding_dim)
+        # x = torch.mean(x, dim=1)  # average over the sequence length
+        # x = self.fc(x)  # final output embedding
+        return x
+
+# def train_model_to_embedding(dataloader, eeg_data, word_embeddings, epochs, lr):
+#     eeg_dim = eeg_data.shape[1]
+#     embedding_dim = word_embeddings.shape[1]
+#     # embedding_dim = 768
+#     eeg_model = EEGToEmbeddingModel(eeg_dim, embedding_dim)
+
+#     # Definir la función de pérdida y el optimizador
+#     # criterion = nn.CosineEmbeddingLoss()
+#     criterion = nn.CrossEntropyLoss()
+#     optimizer =     # def __init__(self, eeg_dim, embedding_dim, nhead=4, num_layers=2):
+    #     super(EEGToEmbeddingModel, self).__init__()
+    #     self.embedding = nn.Linear(eeg_dim, embedding_dim)
+    #     encoder_layers = TransformerEncoderLayer(embedding_dim, nhead, dim_feedforward=512)
+    #     self.transformer_encoder = TransformerEncoder(encoder_layers, num_layers)
+    #     # self.fc = nn.Linear(embedding_dim, embedding_dim)torch.optim.AdamW(eeg_model.parameters(), lr=lr)
+
+#     # Entrenar el modelo de EEG a embedding
+#     eeg_model.train()
+#     for epoch in range(epochs):
+#         for batch in dataloader:
+#             eeg_input, target_embeddings = batch
+#             optimizer.zero_grad()
+#             eeg_embeddings = eeg_model(eeg_input)
+#             target = torch.ones(len(eeg_embeddings))
+#             loss = criterion(eeg_embeddings, target_embeddings)
+#             loss.backward()
+#             optimizer.step()
+#         print(f'Epoch: {epoch}, MSE Loss: {loss.item()}')
+
+#     return eeg_model
+
+# def train_model_to_embedding(x_train: np.array, y_train: np.array, epochs: int, lr: float):
+#     eeg_dim = x_train.shape[1]
+#     embedding_dim = y_train.shape[1]
+
+#     eeg_model = EEGToEmbeddingModel(eeg_dim, embedding_dim)
+
+#     # Pérdida para embeddings
+#     criterion = nn.MSELoss()  
+#     optimizer = torch.optim.AdamW(eeg_model.parameters(), lr=lr)
+
+#     eeg_model.train()
+#     for epoch in range(epochs):
+#         epoch_loss = 0.0
+#         for i in range(len(x_train)):
+#             eeg_input = torch.tensor(x_train[i], dtype=torch.float32).unsqueeze(0)  # (1, eeg_dim)
+#             target_embedding = torch.tensor(y_train[i], dtype=torch.float32).unsqueeze(0)  # (1, emb_dim)
+
+#             optimizer.zero_grad()
+#             eeg_output = eeg_model(eeg_input)
+
+#             loss = criterion(eeg_output, target_embedding)
+#             loss.backward()
+#             optimizer.step()
+
+#             epoch_loss += loss.item()
+
+#         print(f"Epoch {epoch+1}/{epochs}, Loss: {epoch_loss/len(x_train):.6f}")
+
+#     return eeg_model
+
+def train_model_to_embedding(x_train, y_train, epochs, lr, batch_size=1, device=None):
+    eeg_dim = x_train.shape[1]
+    embedding_dim = y_train.shape[1]
+
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Convertir dataset una sola vez
+    x_train_tensor = torch.tensor(x_train, dtype=torch.float32)
+    y_train_tensor = torch.tensor(y_train, dtype=torch.float32)
+    train_dataset = TensorDataset(x_train_tensor, y_train_tensor)
+    dataloader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+
+    eeg_model = EEGToEmbeddingModel(eeg_dim, embedding_dim).to(device)
+
+    criterion = nn.MSELoss()
+    optimizer = torch.optim.AdamW(eeg_model.parameters(), lr=lr)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode='min',        # queremos minimizar el loss
+        factor=0.5,        # reduce el LR a la mitad
+        patience=5,        # espera 5 epochs sin mejora
+        min_lr=1e-7,       # no baja más de este valor
+        verbose=True       # imprime cuando cambia
+    )
+
+    eeg_model.train()
+    for epoch in range(epochs):
+        epoch_loss = 0.0
+        for eeg_input, target_embedding in dataloader:
+            eeg_input, target_embedding = eeg_input.to(device), target_embedding.to(device)
+
+            optimizer.zero_grad()
+            eeg_output = eeg_model(eeg_input)
+
+            loss = criterion(eeg_output, target_embedding)
+            loss.backward()
+            optimizer.step()
+
+            epoch_loss += loss.item()
+
+        print(f"Epoch {epoch+1}, Loss: {epoch_loss:.6f}")
+        scheduler.step(epoch_loss)
+    return eeg_model
+
+
+def eval_model_as_classifier(model, x_test, y_test, unique_labels_embeddings, unique_labels):
+    # Calcular el embedding de la entrada
+    # Buscar el embeddings con menor similitud semántica con los embeddings de los labels
+    # Se supone que si el label es el mismo embedding para todos.
+    # Comparar el label real con el obtenido por el embedding
+    # Si es el mismo, es un acierto, si no, no es un acierto.
+    index = FaissIndex(np.array(unique_labels_embeddings), 300, unique_labels)
+    count = 0
+    succes_count = 0
+    print("--")
+    model.eval()
+    for i in range(len(x_test)):
+        count += 1
+        y_pred = model(torch.tensor(x_test[i]))
+        #label_pred = get_min_dist(y_pred, unique_labels_embeddings, unique_labels)
+        label_pred = index.search(y_pred, 1)
+        #print(f'Predicted labels: {label_pred} - Y_label: {y_test[i]}')
+        #if label_pred[0] == y_test[i] or label_pred[1] == y_test[i] or label_pred[2] == y_test[i] or label_pred[3] == y_test[i]:
+        # if label_pred[0] == y_test[i]:
+        #     succes_count += 1
+        if y_test[i] in label_pred:
+            print(f'Predicted labels: {label_pred} - Y_label: {y_test[i]}')
+            succes_count += 1
+    print(f'Count: {count}')
+    print(f'Success count: {succes_count}')
+    print(f'Accuracy: {succes_count/count}')
+
+
+def get_min_dist(y_pred, unique_labels_embeddings, unique_labels):
+    max_sim = 0
+    index_max = -1 
+    for i in range(len(unique_labels_embeddings)):
+        sim = cosine_similarity([y_pred.detach().numpy()], [unique_labels_embeddings[i].detach().numpy()])
+        if (sim > max_sim):
+            max_sim = sim
+            index_max = i
+    return unique_labels[index_max]
+    
+
+
+========================================
+SCRIPT: ./src/models/utils/EEGTextDataset.py
+========================================
+from torch.utils.data import Dataset, DataLoader
+
+# Custom dataset
+class EEGTextDataset(Dataset):
+    def __init__(self, eeg_data, labels):
+        self.eeg_data = eeg_data
+        self.labels = labels
+    
+    def __len__(self):
+        return len(self.eeg_data)
+    
+    def __getitem__(self, idx):
+        return self.eeg_data[idx], self.labels[idx]
+
+========================================
+SCRIPT: ./src/models/utils/FaissIndexer.py
+========================================
+import faiss
+import pickle
+import numpy as np
+import torch
+# word_file = open("/home/mario/Desktop/zuco-dataset-preprocessing-scripts/word_embeddings", 'rb')
+# words_embeddings = pickle.load(word_file)
+
+class FaissIndex:
+    def __init__(self, word_embeddings, d, words, index_type="L2"):
+        """
+        index_type: str, puede ser "L2" o "IP" (Inner Product)
+        """
+        if index_type.upper() == "L2":
+            self.index = faiss.IndexFlatL2(d)
+        elif index_type.upper() == "IP":
+            self.index = faiss.IndexFlatIP(d)
+        else:
+            raise ValueError(f"Índice no soportado: {index_type}. Usa 'L2' o 'IP'.")
+
+        self.index.add(word_embeddings.astype(np.float32))
+        self.words = words
+        print(f'Init faiss index ({index_type}) - Total: {self.index.ntotal}')
+        self.index.is_trained
+
+    def search(self, query_vector, k):
+        # query = np.array([query_vector.detach().numpy()])
+        if isinstance(query_vector, torch.Tensor):
+            query = query_vector.detach().cpu().unsqueeze(0).numpy()
+        else:
+            query = np.array([query_vector])
+        DFlat, rsFlat = self.index.search(query, k)
+        return [self.words[i] for i in rsFlat[0]]
+
+
+========================================
+SCRIPT: ./src/models/utils/checkpoints.py
+========================================
+import pandas as pd
+import torch
+import re
+from utils.preprocessing import get_stop_words, clean_word
+
+stop_words = get_stop_words()
+
+def preproccessDataFrameWords(df, from_index, to_index, remove_unique_words):
+    filtered_df = df
+    
+    filtered_df['word'] = filtered_df['word'].astype(str).apply(clean_word)
+
+    filtered_df = filtered_df[~filtered_df['word'].isin(stop_words)]
+
+    mask = pd.to_numeric(filtered_df['word'], errors='coerce').isna()
+    filtered_df = filtered_df[mask]
+
+    word_counts = filtered_df['word'].value_counts()
+
+    if from_index and to_index:
+        valid_words = word_counts[(word_counts >= from_index) & (word_counts <= to_index)].index
+        filtered_df = filtered_df[filtered_df['word'].isin(valid_words)]
+
+    if remove_unique_words:
+        filtered_df = filtered_df[filtered_df['word'].str.len() > 1]    
+
+    return filtered_df
+
+
+def save_checkpoint(model, optimizer, scheduler, avg_loss, epoch, path):
+    """
+    Saves the model and optimizer state to a checkpoint file.
+    
+    :param model:       (torch.nn.Module)   The model to save.
+    :param optimizer:   (torch.optim.Optimizer)   The optimizer to save.
+    :param epoch:       (int)   The current epoch number.
+    :param path:        (str)   The path where the checkpoint will be saved.
+    """
+    torch.save({
+        'epoch': epoch,
+        'model_state_dict': model.state_dict(),
+        'optimizer_state_dict': optimizer.state_dict(),
+        'scheduler_state_dict': scheduler.state_dict(),
+        'loss': avg_loss
+    }, path)
+
+def load_checkpoint(model, optimizer, path):
+    """
+    Loads the model and optimizer state from a checkpoint file.
+    
+    :param model:       (torch.nn.Module)   The model to load the state into.
+    :param optimizer:   (torch.optim.Optimizer)   The optimizer to load the state into.
+    :param path:        (str)   The path from where the checkpoint will be loaded.
+    :return:            (int)   The epoch number from the checkpoint.
+    """
+    checkpoint = torch.load(path)
+    model.load_state_dict(checkpoint['model_state_dict'])
+    optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+    return checkpoint['epoch']
+
+
+========================================
+SCRIPT: ./src/models/utils/preprocessing.py
+========================================
+import torch
+import pandas as pd
+import numpy as np
+from transformers import GPT2Tokenizer, GPT2LMHeadModel, AdamW, GPT2Model
+from models.utils.EEGTextDataset import *
+import os
+from sklearn.model_selection import train_test_split
+from sklearn.utils import shuffle
+import re
+
+
+def filter_missing_data(data_frame):
+    return data_frame.dropna()
+
+# Returns features and labels
+def load_data(filename):
+    data_frame = pd.read_csv(filename)
+    data_frame = filter_missing_data(data_frame)
+    word_labels = data_frame['word'].to_list()
+    data_frame.pop('word')
+    eeg_data = data_frame.to_numpy()
+    eeg_data = torch.tensor(eeg_data, dtype=torch.float32)
+    #return eeg_data[0:100], word_labels[0:100]
+    return eeg_data, word_labels
+
+def chunk_labels(labels, max_batch_size):
+    is_par = len(labels) % max_batch_size
+    num_batchs = len(labels)//max_batch_size if is_par == 0 else (len(labels)//max_batch_size)+1
+    return [labels[batch_index*max_batch_size:(batch_index+1)*max_batch_size] for batch_index in range(num_batchs)]
+
+def get_embeddings(word_labels):
+    # Convertir labels a embeddings usando gpt2
+    tokenizer = GPT2Tokenizer.from_pretrained('gpt2')
+    model = GPT2Model.from_pretrained('gpt2')
+    tokenizer.pad_token = tokenizer.eos_token
+
+    word_embeddings = []
+    batched_labels = chunk_labels(word_labels, 1000)
+    for batch in batched_labels:
+        inputs = tokenizer(batch, return_tensors='pt', padding=True, truncation=True)
+
+        input_ids = inputs['input_ids']
+
+        # Forward pass to get embeddings
+        with torch.no_grad():
+            outputs = model(input_ids)
+
+        last_hidden_states = outputs.last_hidden_state
+        batch_embeddings = torch.mean(last_hidden_states, dim=1)
+
+        # for i, word in enumerate(batch):
+        #     embedding = last_hidden_states[i, 1, :]
+        #     word_embeddings.extend(embedding)    
+
+        # batch_embeddings = last_hidden_states
+        word_embeddings.extend(batch_embeddings)
+        # print("Proccesed batch")
+
+    # word_embeddings = torch.cat(word_embeddings, dim=1)
+    # word_embeddings = torch.tensor(word_embeddings)
+    return word_embeddings
+
+from gensim.models import KeyedVectors
+import numpy as np
+
+def get_embeddings_word2vec(word_labels, path="/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/GoogleNews-vectors-negative300.bin"):
+    """
+    Convierte una lista de palabras en embeddings usando Word2Vec preentrenado.
+    path: ruta al modelo preentrenado binario (ej: GoogleNews)
+    """
+    # Cargar modelo Word2Vec preentrenado
+    word2vec = KeyedVectors.load_word2vec_format(path, binary=True)
+
+    word_embeddings = []
+    for word in word_labels:
+        if word in word2vec:
+            emb = word2vec[word]
+        else:
+            # Si la palabra no está en el vocabulario, usar vector de ceros
+            emb = np.zeros(word2vec.vector_size)
+        word_embeddings.append(emb)
+
+    return np.array(word_embeddings)
+
+def get_data_loader(eeg_data, word_labels, word_embeddings):
+    # Convertir labels a embeddings usando gpt2
+    tokenizer = GPT2Tokenizer.from_pretrained('gpt2')
+    model = GPT2Model.from_pretrained('gpt2')
+    tokenizer.pad_token = tokenizer.eos_token
+
+    # Crear el dataset y dataloader
+    dataset = EEGTextDataset(eeg_data, word_embeddings)
+    dataloader = DataLoader(dataset, batch_size=32, shuffle=True)
+    #return dataloader, word_embeddings
+    return dataloader
+
+def get_file_names(folderpath : str) -> list:
+    return os.listdir(folderpath)
+
+def load_all_data(path):
+    names = get_file_names(path)
+
+    res_eeg_data = []
+    res_labels = []
+
+    for name in names:
+        eeg_data, labels = load_data(path + name)    
+        res_eeg_data = eeg_data if len(res_eeg_data) == 0 else np.append(res_eeg_data, eeg_data,0)
+        res_labels.extend(labels)
+
+    res_eeg_data = torch.tensor(res_eeg_data, dtype=torch.float32)
+
+    return res_eeg_data, res_labels
+
+
+def train_test_split_eeg_data(data, labels, min_word_count=50, max_word_count=1000, targets_word = None):
+    x_train, y_train, x_test, y_test = [], [], [], [] 
+    # Guardar en dict donde key es la palabra y el value es la lista de ejemplos eeg data
+    word_dict = {}
+    stop_words = get_stop_words()
+    for i in range(len(labels)):
+        cleaned_word = clean_word(labels[i])
+        if cleaned_word not in stop_words and valid_word(cleaned_word):    
+            # print(cleaned_word, data[i])
+            keys = word_dict.keys()
+            if cleaned_word in keys:
+                word_dict[cleaned_word].append(data[i])
+            else:
+                word_dict[cleaned_word] = [data[i]]
+
+    # Por cada palabra splitear la lista de ejemplos y guardar en 2 vectores 
+    for word in word_dict.keys():
+        X = word_dict[word]
+        if (len(X) > min_word_count and len(X) < max_word_count)  and (targets_word is None or word in targets_word): # Teniendo en cuenta que la media es 16
+            y = [word for i in range(len(X))]
+            x_train_word, x_test_word, y_train_word, y_test_word = train_test_split(X, y, test_size=0.20, random_state=42)
+            if len(x_train) == 0:
+                x_train = x_train_word
+                y_train = y_train_word
+                x_test = x_test_word
+                y_test = y_test_word
+            else:
+                x_train.extend(x_train_word)
+                y_train.extend(y_train_word)
+                x_test.extend(x_test_word)
+                y_test.extend(y_test_word)
+
+    x_train, y_train = shuffle(x_train, y_train)
+    x_test, y_test = shuffle(x_test, y_test)
+    return x_train, y_train, x_test, y_test
+
+def get_unique_labels_embedddings(labels, word_embeddings):
+    unique_labels_embeddings, unique_labels = [], []
+    for i in range(len(labels)):
+        if labels[i] not in unique_labels:
+            unique_labels_embeddings.append(word_embeddings[i])
+            unique_labels.append(labels[i])
+    return unique_labels_embeddings, unique_labels
+
+def get_stop_words():
+    return ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 'won', "won't", 'wouldn', "wouldn't", "III", "mr", "0-3", "828-447", "II", "p-38", "us"]
+
+def clean_word(word):
+    # word_res = word.replace('"', '').replace('[', "").replace(']', "").replace('(', "").replace(')', "").replace("'", "").replace('%', "").replace(',', "").replace('.', "").replace(':', "").replace('!', "").replace('$', "").replace('?', "").replace('¿', "").replace('¡', "")
+    word_res = re.sub(r'[^a-zA-Z0-9]', '', str(word))
+    if word_res[0] == '-':
+        word_res = word_res[1:]
+    if word_res[len(word_res)-1] == '-':
+        word_res = word_res[:-1]
+    return word_res.lower()
+    
+def valid_word(word):
+    return len(word) > 2 and word != 'nan' and not word.isdigit() and not word[:len(word)-1].isdigit() and not re.search("\d\d\d\d-\d\d-\d\d", word) and not re.search("\d\d\d\d-\d\d\d\d", word) and not re.search(".\d\d\d\d-\d\d\d\d", word)
+
+========================================
+SCRIPT: ./src/preprocessing/proccesing_csv_files.py
+========================================
+import pandas as pd
+import matplotlib.pyplot as plt
+from helpers.read_matlab_files_to_csv import *
+import numpy as np
+from scipy import stats
+import matplotlib
+plt.style.use('ggplot')
+matplotlib.use('tkagg')
+
+input_path = "/home/mario/Desktop/zuco-dataset-preprocessing-scripts/data/matfiles_csv/"
+
+if __name__ == '__main__':
+    file_names = get_file_names(input_path)
+    words_count = {}
+
+    max_words = 0
+    for file in file_names:
+        df = pd.read_csv(input_path + file)
+        words = df["word"]
+        for word in words:
+            max_words += 1
+            if words_count.get(word) is None:
+                words_count[word] = 1
+            else:
+                words_count[word] = words_count[word] + 1
+
+    print(f'Total words: {max_words}')
+
+    unique_words = len(words_count.keys())
+    print(f'Unique words: {unique_words}')
+    
+    #average_word_count = sum(words_count.values()) / unique_words
+    #print(f'Average word count: {average_word_count}')
+
+    print(f'Min word count: {np.min(list(words_count.values()))}')
+
+    print(f'Max word count: {np.max(list(words_count.values()))}')
+
+    print(f'Mean word count: {np.mean(list(words_count.values()))}')
+
+    print(f'Median word count: {np.median(list(words_count.values()))}')
+
+    print(f'Mode word count: {stats.mode(list(words_count.values()))}')
+
+
+    # counts, bins = np.histogram(x)
+    # plt.stairs(counts, bins)
+    #plt.hist(list(words_count.values()))
+    
+
+    rows = [["word", "count"]]
+    for word in words_count.keys():
+        clean_word = str(word).replace('"', '').replace(',', '').replace('.', '').replace('(', '').replace(')', '').replace("'", '').replace('()', '')
+        rows.append([clean_word, words_count[word]])
+
+    counts, bins = np.histogram([r[1] for r in rows[1:]])
+    plt.stairs(counts, bins)
+    plt.show()
+    #saveCSVFile("cantidades.csv", rows)
+
+    
+
+
+
+
+
+
+
+========================================
+SCRIPT: ./src/preprocessing/read_to_test.py
+========================================
+import os
+import numpy as np
+import h5py
+import helpers.data_loading_helpers as dh
+
+rootdir = "/Volumes/methlab/NLP/Ce_ETH/2019/FirstLevel_V2/"
+
+
+sentences = {}
+f = h5py.File("/home/mario/Desktop/zuco-dataset-preprocessing-scripts/data/task1-NR/Matlabfiles/resultsYAC_NR.mat", 'r')
+#f = h5py.File("/home/mario/Desktop/zuco-dataset-preprocessing-scripts/data/task1-NR/Preprocessed/YAC/bip_YAC_NR5_EEG.mat", 'r')
+#f = h5py.File("/home/mario/Desktop/zuco-dataset/task1-NR/Preprocessed/YAC/bip_YAC_NR5_EEG.mat")
+#import scipy.io
+#f = scipy.io.loadmat('task1-NR/Rawdata/YDG/YDG_NR1_EEG.mat')
+
+sentence_data = f['sentenceData']
+rawData = sentence_data['rawData'] # Electrodes raw data
+contentData = sentence_data['content']  # sentence text
+omissionR = sentence_data['omissionRate']
+wordData = sentence_data['word'] # word data features
+
+# number of sentences:
+# print(len(rawData))
+
+words = {}
+print("len(rawData)", len(rawData))
+for idx in range(len(rawData)):
+    obj_reference_content = contentData[idx][0]
+    sent = dh.load_matlab_string(f[obj_reference_content])
+
+    # get omission rate
+    obj_reference_omr = omissionR[idx][0]
+    omr = np.array(f[obj_reference_omr])
+    #print(omr)
+
+    # get word level data
+    word_data = dh.extract_word_level_data(f, f[wordData[idx][0]])
+
+    # number of tokens
+    #print("len(word_data)", len(word_data))
+    #print("-------------------")
+
+    for widx in range(len(word_data)):
+
+        # get first fixation duration (FFD)
+        #print(word_data[widx]['word_idx'], ": ", word_data[widx]['content'], word_data[widx]['content1'])
+
+        # get aggregated EEG alpha features
+        #print(word_data[widx]['content'])
+        word_string = word_data[widx]['content']
+        words[word_string] = word_data[widx]
+    #print(sentences)
+
+#print(words)
+
+
+alpha_header = ["ALPHA_EEG_" + str(i) for i in range(1224)]
+# beta_header = ["BETA_EEG" + str(i) for i in range(1224)]
+# gamma_header = ["GAMMA_EEG" + str(i) for i in range(1224)]
+# theta_header = ["THETA_EEG" + str(i) for i in range(1224)]
+# header = []
+# header.extend(alpha_header)
+# header.extend(beta_header)
+# header.extend(gamma_header)
+# header.extend(theta_header)
+# header.append("FFD")
+# header.append("GD")
+# header.append("GPT")
+# header.append("TRT")
+# header.append("nFix")
+# header.append("word_idx")
+# header.append("word")
+
+rows = []
+#rows.append(header)
+
+for word in words.keys():
+    row = []
+    row.extend(words[word]["ALPHA_EEG"])
+    # row.extend(words[word]["BETA_EEG"])
+    # row.extend(words[word]["GAMMA_EEG"])
+    # row.extend(words[word]["THETA_EEG"])
+    # row.append(words[word]["FFD"])
+    # row.append(words[word]["GD"])
+    # row.append(words[word]["GPT"])
+    # row.append(words[word]["TRT"])
+    # row.append(words[word]["nFix"])
+    # row.append(words[word]["word_idx"])
+    # row.append(words[word]["content"])
+    rows.append(row)
+
+print(rows)
+
+
+========================================
+SCRIPT: ./src/preprocessing/word_level_data_to_csv.py
+========================================
+from helpers.read_matlab_files_to_csv import *
+import h5py
+
+data_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/Matlabfiles/"
+output_path = "/home/mario/Desktop/tesina/zuco-dataset-preprocessing-scripts/data/matfiles_csv"
+
+if __name__ == "__main__":
+    names = get_file_names(data_path)
+    for filename in names:
+        print("Processing file: " + filename)
+        f = h5py.File(data_path + filename, 'r')
+        words = getWordLevelData(f)
+        rows = word_level_data_to_rows(words)
+        saveCSVFile(output_path + filename.split(".")[0] + ".csv", rows)
+    print("Finished processing files")
+
+========================================
+SCRIPT: ./src/preprocessing/helpers/data_loading_helpers.py
+========================================
+import numpy as np
+import re
+
+eeg_float_resolution=np.float16
+
+Alpha_ffd_names = ['FFD_a1', 'FFD_a1_diff', 'FFD_a2', 'FFD_a2_diff']
+Beta_ffd_names = ['FFD_b1', 'FFD_b1_diff', 'FFD_b2', 'FFD_b2_diff']
+Gamma_ffd_names = ['FFD_g1', 'FFD_g1_diff', 'FFD_g2', 'FFD_g2_diff']
+Theta_ffd_names = ['FFD_t1', 'FFD_t1_diff', 'FFD_t2', 'FFD_t2_diff']
+Alpha_gd_names = ['GD_a1', 'GD_a1_diff', 'GD_a2', 'GD_a2_diff']
+Beta_gd_names = ['GD_b1', 'GD_b1_diff', 'GD_b2', 'GD_b2_diff']
+Gamma_gd_names = ['GD_g1', 'GD_g1_diff', 'GD_g2', 'GD_g2_diff']
+Theta_gd_names = ['GD_t1', 'GD_t1_diff', 'GD_t2', 'GD_t2_diff']
+Alpha_gpt_names = ['GPT_a1', 'GPT_a1_diff', 'GPT_a2', 'GPT_a2_diff']
+Beta_gpt_names = ['GPT_b1', 'GPT_b1_diff', 'GPT_b2', 'GPT_b2_diff']
+Gamma_gpt_names = ['GPT_g1', 'GPT_g1_diff', 'GPT_g2', 'GPT_g2_diff']
+Theta_gpt_names = ['GPT_t1', 'GPT_t1_diff', 'GPT_t2', 'GPT_t2_diff']
+Alpha_sfd_names = ['SFD_a1', 'SFD_a1_diff', 'SFD_a2', 'SFD_a2_diff']
+Beta_sfd_names = ['SFD_b1', 'SFD_b1_diff', 'SFD_b2', 'SFD_b2_diff']
+Gamma_sfd_names = ['SFD_g1', 'SFD_g1_diff', 'SFD_g2', 'SFD_g2_diff']
+Theta_sfd_names = ['SFD_t1', 'SFD_t1_diff', 'SFD_t2', 'SFD_t2_diff']
+Alpha_trt_names = ['TRT_a1', 'TRT_a1_diff', 'TRT_a2', 'TRT_a2_diff']
+Beta_trt_names = ['TRT_b1', 'TRT_b1_diff', 'TRT_b2', 'TRT_b2_diff']
+Gamma_trt_names = ['TRT_g1', 'TRT_g1_diff', 'TRT_g2', 'TRT_g2_diff']
+Theta_trt_names = ['TRT_t1', 'TRT_t1_diff', 'TRT_t2', 'TRT_t2_diff']
+# IF YOU CHANGE THOSE YOU MUST ALSO CHANGE CONSTANTS
+Alpha_features = Alpha_ffd_names #+ Alpha_gd_names + Alpha_gpt_names + Alpha_trt_names# + Alpha_sfd_names
+Beta_features = Beta_ffd_names #+ Beta_gd_names + Beta_gpt_names + Beta_trt_names# + Beta_sfd_names
+Gamma_features = Gamma_ffd_names #+ Gamma_gd_names + Gamma_gpt_names + Gamma_trt_names# + Gamma_sfd_names
+Theta_features = Theta_ffd_names #+ Theta_gd_names + Theta_gpt_names + Theta_trt_names# + Theta_sfd_names
+
+
+def extract_all_fixations(data_container, word_data_object, float_resolution = np.float16):
+    """
+    Extracts all fixations from a word data object
+    :param data_container:      (h5py)  Container of the whole data, h5py object
+    :param word_data_object:    (h5py)  Container of fixation objects, h5py object
+    :param float_resolution:    (type)  Resolution to which data re to be converted, used for data compression
+    :return:
+        fixations_data  (list)  Data arrays representing each fixation
+    """
+    word_data = data_container[word_data_object]
+    fixations_data = []
+    if len(word_data.shape) > 1:
+        for fixation_idx in range(word_data.shape[0]):
+            fixations_data.append(np.array(data_container[word_data[fixation_idx][0]]).astype(float_resolution))
+    return fixations_data
+
+
+def is_real_word(word):
+    """
+    Check if the word is a real word
+    :param word:    (str)   word string
+    :return:
+        is_word (bool)  True if it is a real word
+    """
+    is_word = re.search('[a-zA-Z0-9]', word)
+    return is_word
+
+
+def load_matlab_string(matlab_extracted_object):
+    """
+    Converts a string loaded from h5py into a python string
+    :param matlab_extracted_object:     (h5py)  matlab string object
+    :return:
+        extracted_string    (str)   translated string
+    """
+    extracted_string = u''.join(chr(c[0]) for c in matlab_extracted_object)
+    return extracted_string
+
+
+def extract_word_level_data(data_container, word_objects, eeg_float_resolution = np.float16):
+    """
+    Extracts word level data for a specific sentence
+    :param data_container:          (h5py)  Container of the whole data, h5py object
+    :param word_objects:            (h5py)  Container of all word data for a specific sentence
+    :param eeg_float_resolution:    (type)  Resolution with which to save EEG, used for data compression
+    :return:
+        word_level_data     (dict)  Contains all word level data indexed by their index number in the sentence,
+                                    together with the reading order, indexed by "word_reading_order"
+    """
+    available_objects = list(word_objects)
+    #print(available_objects)
+    #print(len(available_objects))
+
+    if isinstance(available_objects[0], str):
+
+        contentData = word_objects['content']
+        #fixations_order_per_word = []
+        if "rawEEG" in available_objects:
+
+            rawData = word_objects['rawEEG']
+            etData = word_objects['rawET']
+
+            ffdData = word_objects['FFD']
+            gdData = word_objects['GD']
+            gptData = word_objects['GPT']
+            trtData = word_objects['TRT']
+
+            try:
+                sfdData = word_objects['SFD']
+            except KeyError:
+                print("no SFD!")
+                sfdData = []
+            nFixData = word_objects['nFixations']
+            fixPositions = word_objects["fixPositions"]
+
+            Alpha_features_data = [word_objects[feature] for feature in Alpha_features] #[word_objects['GD_a1']] 
+            Beta_features_data = [word_objects[feature] for feature in Beta_features]
+            Gamma_features_data = [word_objects[feature] for feature in Gamma_features]
+            Theta_features_data = [word_objects[feature] for feature in Theta_features]
+
+            assert len(contentData) == len(etData) == len(rawData), "different amounts of different data!!"
+
+            zipped_data = zip(rawData, etData, contentData, ffdData, gdData, gptData, trtData, sfdData, nFixData, fixPositions)
+            word_level_data = {}
+            word_idx = 0
+            for raw_eegs_obj, ets_obj, word_obj, ffd, gd, gpt, trt, sfd, nFix, fixPos in zipped_data:
+                word_string = load_matlab_string(data_container[word_obj[0]])
+                if is_real_word(word_string):
+                    data_dict = {}
+                    data_dict["RAW_EEG"] = extract_all_fixations(data_container, raw_eegs_obj[0], eeg_float_resolution)
+                    data_dict["RAW_ET"] = extract_all_fixations(data_container, ets_obj[0], np.float32)
+
+                    data_dict["FFD"] = data_container[ffd[0]][0, 0] if len(data_container[ffd[0]].shape) == 2 else None
+                    data_dict["GD"] = data_container[gd[0]][0, 0] if len(data_container[gd[0]].shape) == 2 else None
+                    data_dict["GPT"] = data_container[gpt[0]][0, 0] if len(data_container[gpt[0]].shape) == 2 else None
+                    data_dict["TRT"] = data_container[trt[0]][0, 0] if len(data_container[trt[0]].shape) == 2 else None
+                    data_dict["SFD"] = data_container[sfd[0]][0, 0] if len(data_container[sfd[0]].shape) == 2 else None
+                    data_dict["nFix"] = data_container[nFix[0]][0, 0] if len(data_container[nFix[0]].shape) == 2 else None
+
+                    #fixations_order_per_word.append(np.array(data_container[fixPos[0]]))
+
+                    #print([data_container[obj[word_idx][0]] for obj in Alpha_features_data])
+
+
+                    data_dict["ALPHA_EEG"] = np.concatenate([data_container[obj[word_idx][0]]
+                                                             if len(data_container[obj[word_idx][0]].shape) == 2 else []
+                                                             for obj in Alpha_features_data], 0)
+
+                    data_dict["BETA_EEG"] = np.concatenate([data_container[obj[word_idx][0]]
+                                                            if len(data_container[obj[word_idx][0]].shape) == 2 else []
+                                                            for obj in Beta_features_data], 0)
+
+                    data_dict["GAMMA_EEG"] = np.concatenate([data_container[obj[word_idx][0]]
+                                                             if len(data_container[obj[word_idx][0]].shape) == 2 else []
+                                                             for obj in Gamma_features_data], 0)
+
+                    data_dict["THETA_EEG"] = np.concatenate([data_container[obj[word_idx][0]]
+                                                             if len(data_container[obj[word_idx][0]].shape) == 2 else []
+                                                             for obj in Theta_features_data], 0)
+
+
+                    data_dict["ALPHA_EEG"] = [key[0] for key in data_dict["ALPHA_EEG"]]
+                    data_dict["BETA_EEG"] = [key[0] for key in data_dict["BETA_EEG"]]
+                    data_dict["GAMMA_EEG"] = [key[0] for key in data_dict["GAMMA_EEG"]]
+                    data_dict["THETA_EEG"] = [key[0] for key in data_dict["THETA_EEG"]]
+
+                    data_dict["word_idx"] = word_idx
+                    data_dict["content"] = word_string
+                    word_level_data[word_idx] = data_dict
+                    word_idx += 1
+                # else:
+                #     print(word_string + " is not a real word.")
+        else:
+            # If there are no word-level data it will be word embeddings alone
+            word_level_data = {}
+
+            word_idx = 0
+            for word_obj in contentData:
+                word_string = load_matlab_string(data_container[word_obj[0]])
+                if is_real_word(word_string):
+                    data_dict = {}
+                    data_dict["RAW_EEG"] = []
+                    data_dict["ICA_EEG"] = []
+                    data_dict["RAW_ET"] = []
+                    data_dict["FFD"] = None
+                    data_dict["GD"] = None
+                    data_dict["GPT"] = None
+                    data_dict["TRT"] = None
+                    data_dict["SFD"] = None
+                    data_dict["nFix"] = None
+                    data_dict["ALPHA_EEG"] = []
+                    data_dict["BETA_EEG"] = []
+                    data_dict["GAMMA_EEG"] = []
+                    data_dict["THETA_EEG"] = []
+
+                    data_dict["word_idx"] = word_idx
+                    data_dict["content"] = word_string
+                    word_level_data[word_idx] = data_dict
+                    word_idx += 1
+                else:
+                    print(word_string + " is not a real word.")
+
+            sentence = " ".join([load_matlab_string(data_container[word_obj[0]]) for word_obj in word_objects['content']])
+            #print("Only available objects for the sentence '{}' are {}.".format(sentence, available_objects))
+            #word_level_data["word_reading_order"] = extract_word_order_from_fixations(fixations_order_per_word)
+    else:
+        word_level_data = {}
+    return word_level_data
+
+def clean_word(word: str) -> str:
+    """
+    Cleans a word by removing special characters and converting to lowercase
+    :param word:    (str)   word string
+    :return:
+        cleaned_word (str)   cleaned word string
+    """
+    cleaned_word = re.sub(r'[^a-zA-Z0-9]', '', str(word))
+    return cleaned_word.lower()
+
+========================================
+SCRIPT: ./src/preprocessing/helpers/pandas_helper.py
+========================================
+import pandas as pd 
+
+def load_csv(filename):
+    return pd.read_csv(filename)
+
+
+
+========================================
+SCRIPT: ./src/preprocessing/helpers/read_matlab_files.py
+========================================
+import os
+import numpy as np
+import h5py
+import data_loading_helpers as dh
+
+task = "TSR"
+
+rootdir = "/Volumes/methlab/NLP/Ce_ETH/2019/FirstLevel_V2/"
+
+
+sentences = {}
+
+for file in os.listdir(rootdir):
+    if file.endswith(task+".mat"):
+        print(file)
+
+        file_name = rootdir + file
+        subject = file_name.split("ts")[1].split("_")[0]
+
+        # exclude YMH due to incomplete data because of dyslexia
+        if subject != 'YMH':
+
+            f = h5py.File(file_name)
+            sentence_data = f['sentenceData']
+            rawData = sentence_data['rawData']
+            contentData = sentence_data['content']
+            omissionR = sentence_data['omissionRate']
+            wordData = sentence_data['word']
+
+            # number of sentences:
+            # print(len(rawData))
+
+            for idx in range(len(rawData)):
+                obj_reference_content = contentData[idx][0]
+                sent = dh.load_matlab_string(f[obj_reference_content])
+
+                # get omission rate
+                obj_reference_omr = omissionR[idx][0]
+                omr = np.array(f[obj_reference_omr])
+                print(omr)
+
+                # get word level data
+                word_data = dh.extract_word_level_data(f, f[wordData[idx][0]])
+
+                # number of tokens
+                # print(len(word_data))
+
+                for widx in range(len(word_data)):
+
+                    # get first fixation duration (FFD)
+                    print(word_data[widx]['FFD'])
+
+                    # get aggregated EEG alpha features
+                    print(word_data[widx]['ALPHA_EEG'])
+
+
+print(sentences)
+
+========================================
+SCRIPT: ./src/preprocessing/helpers/read_matlab_files_to_csv.py
+========================================
+import os
+import numpy as np
+import h5py
+import helpers.data_loading_helpers as dh
+import csv
+
+def getWordLevelData(f):
+    sentence_data = f['sentenceData']
+    rawData = sentence_data['rawData']
+    contentData = sentence_data['content']
+    omissionR = sentence_data['omissionRate']
+    wordData = sentence_data['word']
+    # number of sentences:
+    # print(len(rawData))
+    words = []
+    for idx in range(len(rawData)):
+        obj_reference_content = contentData[idx][0]
+        sent = dh.load_matlab_string(f[obj_reference_content])
+        # get word level data
+        word_data = dh.extract_word_level_data(f, f[wordData[idx][0]])
+
+        for widx in range(len(word_data)):
+            #print(word_data[widx]['word_idx'], ": ", word_data[widx]['content'], word_data[widx]['content1'])
+            word_string = word_data[widx]['content']
+            word_data_row = [word_string]
+            word_data_row.append(word_data[widx])
+            words.append(word_data_row)
+    return words
+
+
+def get_headers_word_level_data_to_rows():
+    alpha_header = ["ALPHA_EEG_" + str(i) for i in range(306)]
+    beta_header =  ["BETA_EEG_" + str(i) for i in range(306)]
+    gamma_header = ["GAMMA_EEG_" + str(i) for i in range(306)]
+    theta_header = ["THETA_EEG_" + str(i) for i in range(306)]
+    header = []
+    header.extend(alpha_header)
+    header.extend(beta_header)
+    header.extend(gamma_header)
+    header.extend(theta_header)
+    header.append("FFD")
+    header.append("GD")
+    header.append("GPT")
+    header.append("TRT")
+    header.append("nFix")
+    header.append("word_idx")
+    header.append("word")
+    return header
+
+def word_level_data_to_rows(words):
+    header = get_headers_word_level_data_to_rows()
+    rows = []
+    rows.append(header)
+    for idx in range(len(words)):
+        word = words[idx][0]
+        word_data = words[idx][1]
+        row = []
+        row.extend(word_data["ALPHA_EEG"])
+        row.extend(word_data["BETA_EEG"])
+        row.extend(word_data["GAMMA_EEG"])
+        row.extend(word_data["THETA_EEG"])
+        row.append(word_data["FFD"])
+        row.append(word_data["GD"])
+        row.append(word_data["GPT"])
+        row.append(word_data["TRT"])
+        row.append(word_data["nFix"])
+        row.append(word_data["word_idx"])
+        row.append(word_data["content"])
+        if len(row) == 1231:
+            rows.append(row)
+
+    return rows
+
+def saveCSVFile(filename, content):
+    with open(filename, 'w') as f:
+        # Create a CSV writer object that will write to the file 'f'
+        csv_writer = csv.writer(f)
+        
+        # Write the field names (column headers) to the first row of the CSV file
+        csv_writer.writerows(content)
+
+def get_file_names(folderpath) -> list:
+    return os.listdir(folderpath)
+
+if __name__ == "__main__":
+    f = h5py.File("/home/mario/Desktop/zuco-dataset-preprocessing-scripts/data/task1-NR/Matlabfiles/resultsYAC_NR.mat", 'r')
+    words = getWordLevelData(f)
+    rows = word_level_data_to_rows(words)
+    saveCSVFile("mat_lab_file.csv", rows)

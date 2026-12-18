@@ -79,7 +79,7 @@ def saveCSVFile(filename, content):
         # Write the field names (column headers) to the first row of the CSV file
         csv_writer.writerows(content)
 
-def get_file_names(folderpath : string) -> list:
+def get_file_names(folderpath) -> list:
     return os.listdir(folderpath)
 
 if __name__ == "__main__":
