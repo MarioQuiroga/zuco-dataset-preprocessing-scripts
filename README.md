@@ -8,9 +8,13 @@ pip install -r requirements.txt
 ```
 ## Get data
 ```
-$sh get_data.sh
+bash get_data.sh                  # los 18 lectores: unos 34 GB de descarga, 5 GB libres
+bash get_data.sh --cantidad 8     # los 8 más livianos, para empezar
+```
 
-Or download data from https://osf.io/2urht/ and save in data folder.
+## Prueba de combinar lectores
+```
+python src/experiments/prueba_lectores.py --resumen data/zuco_palabras
 ```
 
 ## Objetivos del proyecto
