@@ -20,6 +20,15 @@ texto, el azar calibrado quedó a menos de un punto del acierto obtenido.
 Uso
 ---
     python src/experiments/prueba_desempate.py --resumen data/zuco_palabras
+
+Para ver de qué parte de la cabeza viene la señal (control de movimientos oculares, que
+ensucian sobre todo los electrodos de adelante):
+
+    python src/experiments/prueba_desempate.py --zona atras
+    python src/experiments/prueba_desempate.py --zona adelante
+
+"Mirada" acá son tiempos y cantidad de fijaciones. No incluye hacia dónde ni cuánto se
+movió el ojo: esos datos no están en el resumen por palabra.
 """
 import argparse
 import warnings
@@ -31,12 +40,28 @@ import pandas as pd
 import prueba_lectores as P
 
 N_PCA = 64
+
+# Orden de los 105 canales según el código oficial de ZuCo (zuco-benchmark, config.py), que
+# nombra 104; se asume que el último es Cz. "Atrás" son los 54 que quedan detrás de Cz en el
+# gorro GSN-HydroCel; "adelante", los otros 51.
+CANALES = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 29,
+           30, 31, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 50, 51, 52, 53,
+           54, 55, 57, 58, 59, 60, 61, 62, 64, 65, 66, 67, 69, 70, 71, 72, 74, 75, 76, 77, 78,
+           79, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 100, 101, 102,
+           103, 104, 105, 106, 108, 109, 110, 111, 112, 114, 115, 116, 117, 118, 120, 121, 122,
+           123, 124, 129]
+ATRAS = [31, 37, 41, 42, 45, 46, 47, 50, 51, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62, 64, 65, 66,
+         67, 69, 70, 71, 72, 74, 75, 76, 77, 78, 79, 80, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92,
+         93, 95, 96, 97, 98, 100, 101, 102, 103, 108]
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
 
 # ---------------------------------------------------------------- datos
 
-def cargar(carpeta, tarea, excluir):
+def cargar(carpeta, tarea, excluir, zona="todas"):
+    detras = np.isin(CANALES, ATRAS)
+    sirve = {"todas": detras | True, "atras": detras, "adelante": ~detras}[zona]
+    canales = np.flatnonzero(sirve)
     datos, segmentos, ids = [], [], []
     for ruta in sorted(carpeta.glob("*.npz")):
         sujeto, t = P.sujeto_y_tarea(ruta.name)
@@ -44,13 +69,13 @@ def cargar(carpeta, tarea, excluir):
             continue
         with np.load(ruta) as z:
             d = {k: z[k] for k in z.files}
+        d["eeg"] = d["eeg"][:, (np.arange(8)[:, None] * 105 + canales).ravel()]
         n, c = np.unique(d["oracion"], return_counts=True)
         segmentos.append(P.agrupar(d))
         ids.append(n[c >= 3])
-        e = d["eeg"]
-        # media de las dos mitades de cada banda: 4 bandas x 105 canales
-        d["eeg"] = ((e[:, np.r_[0:105, 210:315, 420:525, 630:735]]
-                     + e[:, np.r_[105:210, 315:420, 525:630, 735:840]]) / 2)
+        # media de las dos mitades de cada banda: 4 bandas x canales
+        e = d["eeg"].reshape(len(d["eeg"]), 4, 2, len(canales))
+        d["eeg"] = e.mean(axis=2).reshape(len(e), -1)
         datos.append(d)
     return datos, segmentos, ids
 
@@ -71,7 +96,7 @@ def armar(datos, segmentos, ids):
     O = len(buenas)
 
     # nivel oración
-    eo = np.full((S, O, P.N_EEG), np.nan, np.float32)
+    eo = np.full((S, O, len(segmentos[0][0][1])), np.nan, np.float32)
     co = np.full((S, O, 6), np.nan)
     for s in range(S):
         for k, (_, firma, control) in enumerate(segmentos[s]):
@@ -289,7 +314,7 @@ def analizar(E, C, texto, oracion, posicion, versiones, a, avisar=print):
     """Curvas reales, azar calibrado y p para un nivel (oración o palabra)."""
     S = len(E)
     E = np.stack([P.zscore(e.astype(float)) for e in E]).astype(np.float32) \
-        if E.shape[2] == P.N_EEG else E
+        if E.shape[2] != N_PCA else E
     E = np.where(np.isfinite(E).any(axis=2, keepdims=True), np.nan_to_num(E), np.nan)
     C = np.stack([P.zscore(c) for c in C])
     for s in range(S):                               # una variable suelta que falte -> media
@@ -356,6 +381,8 @@ def opciones(args=None):
     ap.add_argument("--sorteos-azar", type=int, default=10)
     ap.add_argument("--permutaciones", type=int, default=300)
     ap.add_argument("--semilla", type=int, default=42)
+    ap.add_argument("--zona", default="todas", choices=["todas", "atras", "adelante"],
+                    help="qué electrodos usar")
     ap.add_argument("--salida", type=Path, default=Path("resultados/prueba_desempate"))
     return ap.parse_args(args)
 
@@ -365,12 +392,12 @@ def main():
     if a.permutaciones < 200:
         raise SystemExit("Con menos de 200 permutaciones el p no puede bajar de 0,01.")
     print("Leyendo los datos... (la prueba completa tarda unos 10 minutos)")
-    datos, segmentos, ids = cargar(a.resumen, a.tarea, a.excluir)
+    datos, segmentos, ids = cargar(a.resumen, a.tarea, a.excluir, a.zona)
     if len(datos) < 8:
         raise SystemExit(f"Encontré {len(datos)} lectores en {a.resumen}; hacen falta al menos 8.")
     niveles = armar(datos, segmentos, ids)
     del datos, segmentos
-    print(f"{len(niveles['oracion'][0])} lectores, {len(niveles['oracion'][2])} oraciones, "
+    print(f"Electrodos: {a.zona}. {len(niveles['oracion'][0])} lectores, {len(niveles['oracion'][2])} oraciones, "
           f"{len(niveles['palabra'][2])} palabras")
 
     filas = []
@@ -381,8 +408,9 @@ def main():
     fin = res[res.p.notna()].copy()
     fin["p_holm"] = holm(fin.p)
     a.salida.mkdir(parents=True, exist_ok=True)
+    archivo = "resultados.csv" if a.zona == "todas" else f"resultados_{a.zona}.csv"
     res.merge(fin[["version", "lectores", "p_holm"]], how="left").to_csv(
-        a.salida / "resultados.csv", index=False)
+        a.salida / archivo, index=False)
 
     orden = ["oracion", "palabra"]
     for col, tit in (("pares", "Acierto por pares (azar 50 %)"),
@@ -398,11 +426,11 @@ def main():
     si = fin[fin.p_holm < 0.01]
     if len(si):
         m = si.loc[si.pares.idxmax()]
-        print(f"\n=> Hay señal compartida más allá de la mirada. La mejor versión es "
+        print(f"\n=> Hay señal compartida más allá de los tiempos de mirada. La mejor versión es "
               f"'{m.version}', con {100 * m.pares:.1f} %.")
     else:
         print("\n=> No se puede separar de lo que daría la mirada sola.")
-    print(f"\nGuardado en {a.salida}/resultados.csv")
+    print(f"\nGuardado en {a.salida}/{archivo}")
 
 
 if __name__ == "__main__":
