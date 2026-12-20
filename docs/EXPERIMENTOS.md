@@ -1,0 +1,228 @@
+# Experimentos: combinar el EEG de varios lectores
+
+Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 19/12/2026.
+
+**Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
+
+**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los tiempos de mirada no la explican. Está en curso el experimento 4, que prueba si un modelo entrenado la mejora.
+
+| # | Experimento | Pregunta | Resultado |
+|---|---|---|---|
+| 0 | Revisión del modelo anterior | ¿Por qué daba mal? | No podía aprender, y había errores al evaluarlo |
+| 1 | `prueba_lectores.py` | ¿Sumar lectores ayuda? | Sube con los lectores, pero el efecto quedó en zona dudosa |
+| 2 | `prueba_desempate.py` | ¿Es solo la mirada? | No: 57,6 % contra 50,0 % |
+| 3 | `prueba_desempate.py --zona` | ¿Son los movimientos de los ojos? | Menos probable: también está en los electrodos de atrás |
+| 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | **En curso** |
+
+---
+
+## Cómo se llegó a esta pregunta
+
+El proyecto buscaba pasar de EEG a palabras: un modelo de atención generaba un embedding por palabra y Faiss buscaba la palabra más parecida.
+
+**Lo que daba.** La salida guardada en `3-AttentionModelTrainCosine.ipynb` muestra 19 aciertos sobre 940 (2,0 % en top-20). El azar era 1,7 %. En esos 19 aciertos aparecían siempre las mismas 13 palabras: el modelo contestaba casi lo mismo sin importar el EEG.
+
+**Por qué.** Se probó el modelo con datos simulados que sí tenían la respuesta escondida (300 palabras, 3 repeticiones):
+
+| Modelo | Acierto top-10 (azar 3,3 %) |
+|---|---|
+| Atención, pérdida coseno, datos crudos | 3,4 % |
+| Atención, pérdida contrastiva, datos crudos | 8,6 % |
+| Atención, pérdida contrastiva, datos normalizados | 10,1 % |
+| Regresión lineal (ridge) | 38–39 % |
+
+La señal simulada era lineal, lo que favorece a la regresión. Aun así, la primera fila es clara: con pérdida coseno el modelo aprende a contestar un promedio.
+
+**Qué cambió a partir de ahí:**
+
+- **De la palabra a la oración.** Una sola lectura de una palabra tiene demasiado ruido.
+- **De una persona a un grupo.** Las notas de la propuesta ya sugerían "promediar los EEG o promediar los embeddings". En ZuCo muchas personas leyeron el mismo texto, así que se puede probar.
+- **De perseguir embeddings de GPT a comparar personas.** No hace falta suponer que el EEG se parece a un modelo de lenguaje.
+- **Primero medir si hay señal y después entrenar.** Si no hay nada en común entre lectores, ningún modelo lo va a encontrar.
+
+---
+
+## Datos
+
+- **ZuCo 2.0**, tarea de lectura normal (NR), de [OSF](https://osf.io/2urht/): 18 lectores con EEG y seguimiento ocular.
+- **EEG usado:** potencia en theta, alpha, beta y gamma durante la primera fijación de cada palabra, en 105 canales.
+- **Mirada usada:** duración de la primera fijación (FFD), duración de la mirada (GD), tiempo total (TRT) y cantidad de fijaciones.
+- Se usan las oraciones que leyó al menos el 70 % de los lectores: **348 oraciones y 6.795 palabras**.
+
+`bajar_zuco.py` baja los 18 archivos de a uno (34 GB), guarda un resumen por palabra en `data/zuco_palabras` y borra el original. El `get_data.sh` anterior clonaba el proyecto entero y después borraba lo descargado, porque buscaba una carpeta que ya no existe.
+
+---
+
+## Cómo se mide
+
+1. Se sortean dos grupos de lectores, A y B, **sin personas en común**.
+2. Se combina el EEG de cada grupo para cada oración.
+3. Con la oración del grupo A se busca la misma en el grupo B, entre 11 oraciones vecinas.
+4. Se repite con 1, 2, 4, 6, 8 y 9 lectores por grupo y muchos sorteos.
+
+- **Acierto por pares:** cuántas veces la oración correcta se parece más que una rival. Azar: 50 %.
+- **Top-1:** cuántas veces la correcta es la más parecida de las 11. Azar: cerca de 9 %.
+
+**Por qué oraciones vecinas.** En ZuCo todos leyeron en el mismo orden. El cansancio o el gel que se seca cambian el EEG a lo largo de la sesión, y eso podría delatar el momento en lugar de la oración. Competir con las vecinas y restar la tendencia lenta lo evita.
+
+**Por qué se descuenta la mirada.** Una oración difícil o larga cambia cómo miran todos, y eso también mueve el EEG. Se quita de cada lector lo que explican sus tiempos de lectura, los del grupo y el largo del texto.
+
+**Regla de trabajo.** Antes de ver cada resultado se escribe qué número cuenta como éxito, y después no se cambia.
+
+---
+
+## Experimento 1: ¿sumar lectores ayuda? (18/12/2026)
+
+**Regla previa:** hay señal si el acierto supera 58 % y p < 0,05. El mínimo se puso porque, en simulaciones sin señal propia del texto, la dificultad que se filtraba llegaba a cerca de 54 %.
+
+| Lectores por grupo | EEG sin limpiar | EEG limpio | Solo mirada y largo del texto |
+|---|---|---|---|
+| 1 | 50,5 % | 50,1 % | 71,1 % |
+| 2 | 52,3 % | 51,7 % | 77,1 % |
+| 4 | 55,0 % | 53,3 % | 83,9 % |
+| 6 | 57,0 % | 54,9 % | 86,7 % |
+| 8 | 58,1 % | 55,8 % | 88,7 % |
+| 9 | 59,2 % | **56,6 %** | 89,3 % |
+
+**Conclusión: dudoso.** Crece con cada lector y supera el azar (p = 0,005), pero no llega a 58 %. Con un solo lector es azar.
+
+La última columna incluye el largo de la oración, que ya la delata bastante. No mide solo la mirada.
+
+**Qué llevó al paso siguiente:** el umbral de 58 % era una estimación hecha con simulaciones. Hacía falta medir la filtración de la mirada en estos mismos datos.
+
+---
+
+## Experimento 2: ¿es solo la mirada? (19/12/2026)
+
+**Qué agrega:**
+
+- **Lectores artificiales.** Se construyen a partir de los datos reales: su EEG depende de la mirada igual que el de los lectores verdaderos, pero no comparten nada más. Lo que aciertan es la **filtración**, es decir, lo que daría la mirada sola.
+- **Comparación palabra por palabra**, por si al promediar la oración se perdía detalle.
+
+**Regla previa:** hay señal si p corregido < 0,01 (corrección de Holm por probar dos versiones).
+
+| 9 lectores por grupo | Acierto por pares (IC 95 %) | Filtración | Top-1 | p corregido |
+|---|---|---|---|---|
+| Oración | **57,6 %** (55,2 a 59,9) | 50,0 %, hasta 52,3 % | 13,5 % (filtración 8,9 %) | 0,007 |
+| Palabra por palabra | **57,2 %** (54,7 a 59,7) | 50,3 %, hasta 52,4 % | 12,6 % (filtración 8,7 %) | 0,007 |
+
+"Hasta" es el percentil 95 de 300 repeticiones. Ninguna llegó al valor real, así que 0,007 es el p más chico que esta prueba puede dar.
+
+**Conclusión: hay señal compartida que los tiempos de mirada no explican.** Ir palabra por palabra no mejoró, así que por ahora parece algo de la oración entera.
+
+**Validación del método.** En 20 simulaciones sin señal propia del texto, la filtración estimada quedó a menos de un punto de la real. Con p < 0,05 hubo algunas falsas alarmas de más (3 de 20 en oración y 2 de 20 en palabra); por eso se exige 0,01. Se descartó una tercera variante que daba 7 de 20.
+
+**Qué llevó al paso siguiente:** se controló cuánto tiempo miran, pero no hacia dónde saltan los ojos. Esos saltos ensucian el EEG, y todos vieron la oración igual en la pantalla.
+
+---
+
+## Experimento 3: ¿son los movimientos de los ojos? (19/12/2026)
+
+**Idea:** los movimientos oculares ensucian sobre todo los electrodos de adelante. Se repite el experimento 2 con los 54 de atrás y con los otros 51.
+
+**Regla previa:** si da "sí" atrás (p corregido < 0,01), es menos probable que sean los ojos y se pasa al modelo. Si diera solo adelante, sería sospechoso.
+
+| 9 lectores por grupo | Oración (IC 95 %) | Palabra por palabra | Filtración (oración) | p corregido |
+|---|---|---|---|---|
+| Atrás | **56,9 %** (54,6 a 59,2) | 56,4 % | 50,0 %, hasta 52,2 % | 0,007 |
+| Adelante | **57,1 %** (54,8 a 59,3) | 56,2 % | 50,0 %, hasta 52,3 % | 0,007 |
+
+**Conclusión: es menos probable que sean los ojos, pero no está descartado.** Sus artefactos también pueden llegar atrás, más débiles. La señal es pareja en toda la cabeza.
+
+---
+
+## Experimento 4: ¿un modelo entrenado la mejora? (en curso)
+
+### Por qué este experimento
+
+Hasta acá no se entrenó nada: se promedia el EEG y se comparan los promedios. Eso trata igual a todos los canales, a todas las bandas y a todos los lectores. Los experimentos 1 a 3 mostraron que hay algo en común. La pregunta ahora es si un modelo puede aprender **qué parte del EEG coincide entre personas** y darle más peso.
+
+### Qué se compara
+
+| Modelo | Qué hace |
+|---|---|
+| `base` | Promedio simple, sin entrenar. Es el piso a superar |
+| `filtro` | Lineal. Agranda los patrones de EEG que coinciden entre lectores y achica los ruidosos |
+| `pesos` | El filtro, y además cuentan más los lectores que más se parecen al resto |
+| `red` | Red chica contrastiva: acerca a dos grupos que leyeron la misma oración y aleja a los que leyeron otra |
+
+La red toma la pérdida contrastiva de los notebooks anteriores, pero compara personas en lugar de palabras con GPT. Hay un antecedente con esa idea, [CL-SSTER](https://arxiv.org/abs/2402.14213), hecho con audio y video.
+
+### Entrenamiento y prueba con datos reales
+
+1. Se limpia el EEG como en el experimento 2 y se reduce a 64 componentes.
+2. Las 348 oraciones se parten en 6 bloques seguidos. Se entrena con 5 y se prueba en el que quedó afuera, hasta pasar por los 6.
+3. No se usan para entrenar las 10 oraciones a cada lado del bloque de prueba.
+4. Todos los modelos se prueban con los mismos grupos de lectores.
+5. Se repite todo, entrenamiento incluido, con lectores artificiales, para saber cuánto acierta cada modelo con la mirada sola.
+
+Las oraciones de prueba son nuevas para el modelo, pero **los lectores no**: ya aportaron otras oraciones al entrenamiento. Probar con personas nuevas queda para después.
+
+### Dos trampas encontradas antes de usar datos reales
+
+- **El modelo agrandaba la filtración de la mirada.** Como aprende lo que es común a todos, encontraba también el resto que deja la limpieza. Solución: borrar los 6 patrones de EEG que siguen a la mirada y al texto.
+- **La red acertaba 76 % con puro ruido.** Las oraciones largas promedian más palabras y tienen menos ruido; la red usaba ese tamaño para adivinar el largo. Solución: llevar cada vector al mismo largo. Después dio 51,3 %.
+
+Con las dos correcciones se repitieron 4 simulaciones sin señal (ninguna falsa mejora) y 4 con una señal débil (la detectó las 4 veces: de 56,9 % a 64–67 %). Son pocas, y esa señal estaba concentrada en pocos patrones: los datos reales pueden comportarse distinto.
+
+### Regla previa
+
+Un modelo sirve si su mejora sobre la base, descontada la filtración de cada uno, tiene **p corregido < 0,05**.
+
+- **Si alguno mejora:** ese es el método, y se repite en otro dataset.
+- **Si ninguno mejora:** el promedio simple queda como método, y se prueba con más lectores o con la señal en el tiempo.
+
+La base puede no dar 57,6 %, porque esta limpieza es más estricta.
+
+### Resultado
+
+_Pendiente._
+
+---
+
+## Qué falta descartar
+
+- **Qué es la señal.** Puede ser comprensión, algo visual u otra propiedad del texto, como la frecuencia de las palabras. Ningún experimento lo separa todavía.
+- **Los movimientos de los ojos.** Falta controlar el tamaño y la dirección de los saltos. Están en los `.mat` originales, no en el resumen.
+- **Si se repite.** Los cuatro experimentos usan los mismos datos. Hace falta confirmarlo en otro conjunto. El candidato es [ROAMM](https://openneuro.org/datasets/ds007629), con 44 lectores.
+- **Personas nuevas.** Ver si lo aprendido sirve para alguien que no estuvo en el entrenamiento.
+
+Nada de esto permite leerle la mente a una persona: con un solo lector el acierto es casi el del azar.
+
+---
+
+## Cómo reproducirlo
+
+```bash
+git checkout prueba-lectores
+source venv/bin/activate
+pip install requests h5py numpy pandas matplotlib torch
+
+python src/experiments/bajar_zuco.py                                    # datos (34 GB de descarga)
+python src/experiments/prueba_lectores.py --resumen data/zuco_palabras  # experimento 1
+python src/experiments/prueba_desempate.py                              # experimento 2
+python src/experiments/prueba_desempate.py --zona atras                 # experimento 3
+python src/experiments/prueba_desempate.py --zona adelante
+python src/experiments/modelo_lectores.py                               # experimento 4
+```
+
+Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.
+
+| Experimento | Versión del código | Tiempo aproximado | Memoria |
+|---|---|---|---|
+| 1 | `1ef7b2b` | 2 a 3 min | 0,4 GB |
+| 2 | `df8317d` | 8 a 10 min | 0,5 GB |
+| 3 | `d468a6e` | 8 a 10 min por zona | 0,5 GB |
+| 4 | `8dc5a56` | 3 min | 1,2 GB |
+
+Tiempos y memoria medidos en una máquina de 2 núcleos, con datos simulados del mismo tamaño.
+
+---
+
+## Términos
+
+- **Fijación:** el momento en que el ojo se detiene sobre una palabra.
+- **Filtración:** acierto que no viene de lo que se quiere medir, sino de otra cosa que también comparten los lectores.
+- **p corregido:** probabilidad de ver un resultado así sin señal, ajustada por haber hecho más de una prueba.
+- **IC 95 %:** rango de valores compatibles con los datos. Acá refleja la variación entre oraciones, no entre personas.
+- **Contrastivo:** forma de entrenar que acerca los pares que van juntos y aleja los que no.

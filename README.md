@@ -12,12 +12,10 @@ bash get_data.sh                  # los 18 lectores: unos 34 GB de descarga, 5 G
 bash get_data.sh --cantidad 8     # los 8 más livianos, para empezar
 ```
 
-## Prueba de combinar lectores
-```
-python src/experiments/prueba_lectores.py --resumen data/zuco_palabras
-```
+## Experimentos en curso: combinar lectores
+Qué se probó, por qué y qué dio cada paso: [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md). Ahí están también los comandos.
 
-## Objetivos del proyecto
+## Objetivos del proyecto (etapa anterior)
 El objetivo del proyecto consiste en entrenar y testear distintos modelos para la clasificación de palabras a partir de datos EEG de personas leyendo textos en voz baja. Se crearán diferentes notebooks, representando todo el estudio hecho sobre el dataset:
 * Preprocesamiento: Notebook para explicar y crear los archivos que serán utilizados en el entrenamiento del modelo.
 * Obtención y formateo de los datos para los diferentes modelos a ajustar.
