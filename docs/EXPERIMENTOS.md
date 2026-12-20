@@ -4,15 +4,16 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 
 **Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
 
-**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los tiempos de mirada no la explican. Está en curso el experimento 4, que prueba si un modelo entrenado la mejora.
+**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. Además, al borrar los patrones de EEG que siguen a la mirada el acierto baja a 52,1 %, así que **no está claro cuánto de la señal es independiente de la mirada**. El experimento 5 busca aclararlo.
 
 | # | Experimento | Pregunta | Resultado |
 |---|---|---|---|
 | 0 | Revisión del modelo anterior | ¿Por qué daba mal? | No podía aprender, y había errores al evaluarlo |
 | 1 | `prueba_lectores.py` | ¿Sumar lectores ayuda? | Sube con los lectores, pero el efecto quedó en zona dudosa |
-| 2 | `prueba_desempate.py` | ¿Es solo la mirada? | No: 57,6 % contra 50,0 % |
+| 2 | `prueba_desempate.py` | ¿Es solo la mirada? | Pasó la prueba (57,6 % contra 50,0 %), pero el experimento 4 obliga a revisarlo |
 | 3 | `prueba_desempate.py --zona` | ¿Son los movimientos de los ojos? | Menos probable: también está en los electrodos de atrás |
-| 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | **En curso** |
+| 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
+| 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | **Pendiente** |
 
 ---
 
@@ -108,7 +109,7 @@ La última columna incluye el largo de la oración, que ya la delata bastante. N
 
 "Hasta" es el percentil 95 de 300 repeticiones. Ninguna llegó al valor real, así que 0,007 es el p más chico que esta prueba puede dar.
 
-**Conclusión: hay señal compartida que los tiempos de mirada no explican.** Ir palabra por palabra no mejoró, así que por ahora parece algo de la oración entera.
+**Conclusión: hay señal compartida que, según esta prueba, los tiempos de mirada no explican.** El experimento 4 puso en duda qué tan independiente es. Ir palabra por palabra no mejoró, así que por ahora parece algo de la oración entera.
 
 **Validación del método.** En 20 simulaciones sin señal propia del texto, la filtración estimada quedó a menos de un punto de la real. Con p < 0,05 hubo algunas falsas alarmas de más (3 de 20 en oración y 2 de 20 en palabra); por eso se exige 0,01. Se descartó una tercera variante que daba 7 de 20.
 
@@ -131,7 +132,7 @@ La última columna incluye el largo de la oración, que ya la delata bastante. N
 
 ---
 
-## Experimento 4: ¿un modelo entrenado la mejora? (en curso)
+## Experimento 4: ¿un modelo entrenado la mejora? (19/12/2026)
 
 ### Por qué este experimento
 
@@ -176,6 +177,42 @@ La base puede no dar 57,6 %, porque esta limpieza es más estricta.
 
 ### Resultado
 
+| 9 lectores por grupo | Acierto por pares | Filtración | Top-1 | Mejora sobre la base (IC 95 %) | p corregido |
+|---|---|---|---|---|---|
+| `base` | 52,1 % | 49,7 %, hasta 51,7 % | 11,1 % | | |
+| `filtro` | 55,7 % | 51,9 %, hasta 54,9 % | 12,1 % | +1,3 (−2,8 a +5,2) | 0,336 |
+| `pesos` | 56,4 % | 52,0 %, hasta 55,0 % | 12,1 % | +2,0 (−2,1 a +6,0) | 0,336 |
+| `red` | 55,3 % | 50,7 %, hasta 52,8 % | 11,5 % | +2,2 (−1,2 a +6,0) | 0,332 |
+
+La mejora se mide en puntos y ya descuenta la filtración de cada modelo.
+
+**Conclusión: ningún modelo le gana claramente al promedio simple.** Los tres dan algo más, pero la diferencia entra en lo que puede salir por azar. No prueba que aprender no sirva: los márgenes son anchos y una mejora de hasta 6 puntos sigue siendo posible.
+
+**Lo más importante es la caída de la base.** En el experimento 2 daba 57,6 % y acá 52,1 %. El cambio principal es que se borraron los 6 patrones de EEG que siguen a la mirada y al texto. También cambiaron otras cosas: acá el EEG se reduce a 64 componentes y se compara dentro de cada bloque. Lo que queda todavía supera a la filtración (p = 0,01), pero es poco.
+
+---
+
+## Experimento 5: ¿por qué cayó la base? (pendiente)
+
+**Dos explicaciones posibles:**
+
+- **a)** La señal estaba en los patrones de la mirada. O venía de ella más de lo que estimó el experimento 2, o el cerebro usa esos mismos patrones de EEG.
+- **b)** Esos patrones son fuertes, y borrar 6 cualesquiera igual de fuertes habría bajado lo mismo.
+
+**Cómo se separan:** se borran 200 veces 6 patrones de control, con la misma fuerza pero otra forma, y se compara la caída.
+
+**Regla previa:** la caída esperable es la de un control más la filtración que se pierde al borrar. Si la real la supera con p < 0,01, es (a). Si no, no se distingue de (b).
+
+**Validación.** La primera versión de la regla no sumaba la filtración y daba (a) hasta con puro ruido, así que se corrigió antes de usarla con datos reales. Con la regla final y 20 simulaciones de cada caso:
+
+| Señal simulada | Dijo "ligada a la mirada" |
+|---|---|
+| Casi ninguna | 0 de 20 |
+| Propia de la oración, en otros patrones | 0 de 20 |
+| Propia de la oración, en los patrones de la mirada | 20 de 20 |
+
+### Resultado
+
 _Pendiente._
 
 ---
@@ -184,7 +221,8 @@ _Pendiente._
 
 - **Qué es la señal.** Puede ser comprensión, algo visual u otra propiedad del texto, como la frecuencia de las palabras. Ningún experimento lo separa todavía.
 - **Los movimientos de los ojos.** Falta controlar el tamaño y la dirección de los saltos. Están en los `.mat` originales, no en el resumen.
-- **Si se repite.** Los cuatro experimentos usan los mismos datos. Hace falta confirmarlo en otro conjunto. El candidato es [ROAMM](https://openneuro.org/datasets/ds007629), con 44 lectores.
+- **Cuánto depende de la mirada.** Es lo que busca aclarar el experimento 5.
+- **Si se repite.** Todos los experimentos usan los mismos datos. Hace falta confirmarlo en otro conjunto. El candidato es [ROAMM](https://openneuro.org/datasets/ds007629), con 44 lectores.
 - **Personas nuevas.** Ver si lo aprendido sirve para alguien que no estuvo en el entrenamiento.
 
 Nada de esto permite leerle la mente a una persona: con un solo lector el acierto es casi el del azar.
@@ -204,6 +242,7 @@ python src/experiments/prueba_desempate.py                              # experi
 python src/experiments/prueba_desempate.py --zona atras                 # experimento 3
 python src/experiments/prueba_desempate.py --zona adelante
 python src/experiments/modelo_lectores.py                               # experimento 4
+python src/experiments/diagnostico_patrones.py                          # experimento 5
 ```
 
 Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.
@@ -214,6 +253,7 @@ Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.
 | 2 | `df8317d` | 8 a 10 min | 0,5 GB |
 | 3 | `d468a6e` | 8 a 10 min por zona | 0,5 GB |
 | 4 | `8dc5a56` | 3 min | 1,2 GB |
+| 5 | la primera con `diagnostico_patrones.py` | 1 a 2 min | 0,5 GB |
 
 Tiempos y memoria medidos en una máquina de 2 núcleos, con datos simulados del mismo tamaño.
 
