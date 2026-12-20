@@ -4,7 +4,7 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 
 **Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
 
-**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. La señal vive en pocos patrones de EEG, fuertes y repartidos por toda la cabeza, que en parte son los mismos que siguen a la mirada. Con los datos resumidos de ZuCo no se puede separar más. El paso propuesto es repetirlo en ROAMM.
+**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. La señal vive en pocos patrones de EEG, fuertes y repartidos por toda la cabeza, que en parte son los mismos que siguen a la mirada. Con los datos resumidos de ZuCo no se puede separar más. El experimento 6 hace la misma pregunta con datos donde casi no se mueven los ojos, y decide si se sigue o se cierra.
 
 | # | Experimento | Pregunta | Resultado |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 | 3 | `prueba_desempate.py --zona` | ¿Son los movimientos de los ojos? | Menos probable: también está en los electrodos de atrás |
 | 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
 | 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | Sobre todo porque se borraron patrones fuertes. Queda una sospecha sobre la mirada |
-| 6 | ROAMM | ¿Se repite con más lectores y mejor control? | **Propuesto** |
+| 6 | `prueba_nieuwland.py` | ¿Se reconoce la oración cuando los ojos casi no se mueven? | **Pendiente** |
 
 ---
 
@@ -234,26 +234,51 @@ La mejora se mide en puntos y ya descuenta la filtración de cada modelo.
 
 ---
 
-## Experimento 6: ROAMM (propuesto)
+## Experimento 6: lectura con los ojos quietos (pendiente)
 
-**Por qué cambiar de datos.** El resumen de ZuCo guarda solo la potencia promedio por palabra. No tiene la señal en el tiempo ni los saltos de los ojos, que es lo que falta para separar cerebro y mirada.
+**Pregunta:** ¿cuántos lectores hacen falta para reconocer, a partir de su EEG, qué oración leyeron?
 
-| | ZuCo 2.0 (resumen usado) | [ROAMM](https://openneuro.org/datasets/ds007629) |
+### Por qué se cambia de datos
+
+En ZuCo la gente lee moviendo los ojos, y los experimentos 4 y 5 no pudieron separar el cerebro de la mirada. Se evaluó [ROAMM](https://openneuro.org/datasets/ds007629) (44 lectores, señal completa), pero tiene el mismo problema.
+
+Se eligió [Nieuwland et al. (2018)](https://doi.org/10.7554/eLife.33468), publicado en [NEMAR](https://nemar.org/dataset/nm000228) con licencia CC-BY 4.0. Las palabras aparecen de a una, dos por segundo y en el mismo lugar de la pantalla.
+
+| | ZuCo 2.0 | Nieuwland |
 |---|---|---|
-| Lectores | 18 | 44, hasta 22 por grupo |
-| Orden de lectura | Igual para todos | **Los 5 artículos en orden aleatorio** |
-| EEG | Potencia promedio por palabra | Señal completa, 64 canales a 256 Hz |
-| Ojos | Tiempos de fijación | Posición, saltos, parpadeos y pupila |
-| Movimientos oculares | Sin control propio | Limpieza con ICA hecha por los autores |
-| Atención | No registrada | Marca los momentos de distracción |
+| Lectores del mismo texto | 18 | 334 |
+| Movimientos de los ojos | Sí | Casi no |
+| Señal en el tiempo | No está en el resumen | Sí, con una marca por palabra |
+| Textos | 348 oraciones | 80 oraciones |
 
-Que el orden sea aleatorio importa mucho: el momento de la sesión ya no coincide entre lectores. El orden de las páginas dentro de cada artículo sí es fijo.
+**En contra:** son pocas oraciones, la lectura es menos natural y el orden fue casi igual para todos (correlación media de 0,94), así que se sigue comparando entre vecinas.
 
-**Qué se haría:**
+### Qué se hace
 
-1. Repetir el experimento 2 sin cambios, para ver si la señal aparece en otros datos.
-2. Agregar los controles que faltaban: posición en pantalla, tamaño y dirección de los saltos, parpadeos y pupila.
-3. Recién si pasa, entrenar modelos con la señal en el tiempo, borrando menos a ciegas.
+1. **Prueba chica:** 40 personas, 20 de Bristol y 20 de York, elegidas antes de ver su EEG (6,4 GB de descarga).
+2. Se usan solo las palabras anteriores al artículo crítico, que son idénticas para todos: 80 oraciones y 1.291 palabras.
+3. De cada palabra se toma la señal en 9 tramos de 50 ms y 26 canales.
+4. Se descuentan los parpadeos, el lugar en la oración y el largo de la palabra, de las cuatro anteriores y de las tres siguientes.
+5. Se comparan grupos sin personas en común, con 1 a 20 lectores por grupo.
+
+### Regla previa
+
+Se sigue si el EEG limpio, con 20 lectores por grupo, llega a **65 % de acierto por pares y p < 0,01**. **Si no, se deja de buscar señal** y la tesis se cierra con lo que hay. Es el último cambio de datos.
+
+### Validación con EEG simulado
+
+| Caso simulado, 20 lectores por grupo | Acierto del EEG limpio | Veredicto |
+|---|---|---|
+| Cada palabra tiene su propia respuesta | 91,0 % | Pasa |
+| Solo importa el largo, con un efecto muy fuerte | 55,2 % | No pasa |
+
+**Trampa encontrada:** la primera versión descontaba solo el largo de la palabra y el de la anterior. En el segundo caso daba 69,9 % y decía "pasa", porque el filtrado mezcla la respuesta de las palabras vecinas. Por eso se descuentan también las demás. Queda un resto de unos 5 puntos con un efecto exagerado, lejos del mínimo de 65 %.
+
+**Qué no separa:** si pasa, la señal puede ser la forma visual de las palabras y no su significado. Eso sería una pregunta posterior.
+
+### Resultado
+
+_Pendiente._
 
 ---
 
@@ -262,7 +287,7 @@ Que el orden sea aleatorio importa mucho: el momento de la sesión ya no coincid
 - **Qué es la señal.** Puede ser comprensión, algo visual u otra propiedad del texto, como la frecuencia de las palabras. Ningún experimento lo separa todavía.
 - **Los movimientos de los ojos.** Falta controlar el tamaño y la dirección de los saltos. Están en los `.mat` originales, no en el resumen.
 - **Cuánto depende de la mirada.** El experimento 5 no alcanzó para separarlo.
-- **Si se repite.** Todos los experimentos usan los mismos datos. Hace falta confirmarlo en otro conjunto. El candidato es [ROAMM](https://openneuro.org/datasets/ds007629), con 44 lectores.
+- **Si se repite.** Los experimentos 1 a 5 usan los mismos datos. Es lo que prueba el experimento 6.
 - **Personas nuevas.** Ver si lo aprendido sirve para alguien que no estuvo en el entrenamiento.
 
 Nada de esto permite leerle la mente a una persona: con un solo lector el acierto es casi el del azar.
@@ -274,7 +299,7 @@ Nada de esto permite leerle la mente a una persona: con un solo lector el aciert
 ```bash
 git checkout prueba-lectores
 source venv/bin/activate
-pip install requests h5py numpy pandas matplotlib torch
+pip install requests h5py numpy scipy pandas matplotlib torch
 
 python src/experiments/bajar_zuco.py                                    # datos (34 GB de descarga)
 python src/experiments/prueba_lectores.py --resumen data/zuco_palabras  # experimento 1
@@ -283,6 +308,7 @@ python src/experiments/prueba_desempate.py --zona atras                 # experi
 python src/experiments/prueba_desempate.py --zona adelante
 python src/experiments/modelo_lectores.py                               # experimento 4
 python src/experiments/diagnostico_patrones.py                          # experimento 5
+python src/experiments/prueba_nieuwland.py                              # experimento 6 (baja sus datos)
 ```
 
 Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.

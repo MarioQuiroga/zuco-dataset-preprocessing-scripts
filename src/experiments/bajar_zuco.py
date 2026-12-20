@@ -49,10 +49,11 @@ def buscar_archivos():
 
 
 def bajar(entrada, destino, intentos=8):
-    """Descarga con reanudación y verificación de tamaño y md5."""
+    """Descarga con reanudación y verificación de tamaño y suma de control (md5 o sha256)."""
     a = entrada["attributes"]
     url = entrada["links"].get("download") or entrada["links"]["upload"]
-    md5 = ((a.get("extra") or {}).get("hashes") or {}).get("md5")
+    sumas = (a.get("extra") or {}).get("hashes") or {}
+    tipo = "md5" if sumas.get("md5") else "sha256"
     parcial = destino.with_suffix(".parcial")
     for intento in range(intentos):
         hecho = parcial.stat().st_size if parcial.exists() else 0
@@ -75,11 +76,11 @@ def bajar(entrada, destino, intentos=8):
                 continue
             print()
         if hecho == a["size"]:
-            h = hashlib.md5()
+            h = hashlib.new(tipo)
             with open(parcial, "rb") as f:
                 for parte in iter(lambda: f.read(1 << 20), b""):
                     h.update(parte)
-            if md5 is None or h.hexdigest() == md5:
+            if not sumas.get(tipo) or h.hexdigest() == sumas[tipo]:
                 parcial.replace(destino)
                 return
             print("   el archivo llegó dañado; lo bajo de nuevo", flush=True)
