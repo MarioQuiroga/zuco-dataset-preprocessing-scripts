@@ -1,19 +1,20 @@
 # Experimentos: combinar el EEG de varios lectores
 
-Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 19/12/2026.
+Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 20/12/2026.
 
 **Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
 
-**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. Además, al borrar los patrones de EEG que siguen a la mirada el acierto baja a 52,1 %, así que **no está claro cuánto de la señal es independiente de la mirada**. El experimento 5 busca aclararlo.
+**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. La señal vive en pocos patrones de EEG, fuertes y repartidos por toda la cabeza, que en parte son los mismos que siguen a la mirada. Con los datos resumidos de ZuCo no se puede separar más. El paso propuesto es repetirlo en ROAMM.
 
 | # | Experimento | Pregunta | Resultado |
 |---|---|---|---|
 | 0 | Revisión del modelo anterior | ¿Por qué daba mal? | No podía aprender, y había errores al evaluarlo |
 | 1 | `prueba_lectores.py` | ¿Sumar lectores ayuda? | Sube con los lectores, pero el efecto quedó en zona dudosa |
-| 2 | `prueba_desempate.py` | ¿Es solo la mirada? | Pasó la prueba (57,6 % contra 50,0 %), pero el experimento 4 obliga a revisarlo |
+| 2 | `prueba_desempate.py` | ¿Es solo la mirada? | Pasó la prueba (57,6 % contra 50,0 %), con dudas abiertas por el experimento 4 |
 | 3 | `prueba_desempate.py --zona` | ¿Son los movimientos de los ojos? | Menos probable: también está en los electrodos de atrás |
 | 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
-| 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | **Pendiente** |
+| 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | Sobre todo porque se borraron patrones fuertes. Queda una sospecha sobre la mirada |
+| 6 | ROAMM | ¿Se repite con más lectores y mejor control? | **Propuesto** |
 
 ---
 
@@ -109,7 +110,7 @@ La última columna incluye el largo de la oración, que ya la delata bastante. N
 
 "Hasta" es el percentil 95 de 300 repeticiones. Ninguna llegó al valor real, así que 0,007 es el p más chico que esta prueba puede dar.
 
-**Conclusión: hay señal compartida que, según esta prueba, los tiempos de mirada no explican.** El experimento 4 puso en duda qué tan independiente es. Ir palabra por palabra no mejoró, así que por ahora parece algo de la oración entera.
+**Conclusión: hay señal compartida que, según esta prueba, los tiempos de mirada no explican.** Los experimentos 4 y 5 dejaron dudas sobre qué tan independiente es. Ir palabra por palabra no mejoró, así que por ahora parece algo de la oración entera.
 
 **Validación del método.** En 20 simulaciones sin señal propia del texto, la filtración estimada quedó a menos de un punto de la real. Con p < 0,05 hubo algunas falsas alarmas de más (3 de 20 en oración y 2 de 20 en palabra); por eso se exige 0,01. Se descartó una tercera variante que daba 7 de 20.
 
@@ -192,7 +193,7 @@ La mejora se mide en puntos y ya descuenta la filtración de cada modelo.
 
 ---
 
-## Experimento 5: ¿por qué cayó la base? (pendiente)
+## Experimento 5: ¿por qué cayó la base? (20/12/2026)
 
 **Dos explicaciones posibles:**
 
@@ -213,7 +214,46 @@ La mejora se mide en puntos y ya descuenta la filtración de cada modelo.
 
 ### Resultado
 
-_Pendiente._
+| Patrones usados, 9 lectores por grupo | Acierto por pares | Filtración |
+|---|---|---|
+| Todos | 57,9 % | 49,8 %, hasta 51,6 % |
+| Sin los 6 de la mirada | 52,2 % | 49,5 %, hasta 51,3 % |
+| Solo los 6 de la mirada | 57,6 % | 50,1 %, hasta 51,9 % |
+| Sin 6 de control (promedio de 200) | 54,7 % (90 % entre 53,6 y 56,0) | |
+
+- **Caída al borrar los de la mirada:** 5,7 puntos.
+- **Caída esperable:** 3,5 puntos (3,2 por borrar patrones fuertes y 0,3 de filtración), hasta 5,5. p = 0,038.
+
+**Conclusión: según la regla previa (p < 0,01), no se distingue de borrar 6 patrones cualesquiera igual de fuertes.** Más de la mitad de la caída se explica así. Pero el p quedó cerca, y el control no era ideal: se parecía bastante a los patrones de la mirada (0,48 de 1, contra 0,13 en las simulaciones). La sospecha no está descartada.
+
+**Lo que enseña:**
+
+- **La señal es de pocas dimensiones.** Seis patrones alcanzan para casi todo el acierto (57,6 % de 57,9 %). Son el 48 % de la variación del EEG.
+- **Parece un estado general y no algo de cada palabra.** Encaja con lo anterior: es pareja en toda la cabeza e ir palabra por palabra no ayudó. Podría ser atención o esfuerzo, pero no se midió.
+- **Explica por qué los modelos del experimento 4 no tenían de dónde aprender:** antes de entrenarlos se borraba la parte con más señal.
+
+---
+
+## Experimento 6: ROAMM (propuesto)
+
+**Por qué cambiar de datos.** El resumen de ZuCo guarda solo la potencia promedio por palabra. No tiene la señal en el tiempo ni los saltos de los ojos, que es lo que falta para separar cerebro y mirada.
+
+| | ZuCo 2.0 (resumen usado) | [ROAMM](https://openneuro.org/datasets/ds007629) |
+|---|---|---|
+| Lectores | 18 | 44, hasta 22 por grupo |
+| Orden de lectura | Igual para todos | **Los 5 artículos en orden aleatorio** |
+| EEG | Potencia promedio por palabra | Señal completa, 64 canales a 256 Hz |
+| Ojos | Tiempos de fijación | Posición, saltos, parpadeos y pupila |
+| Movimientos oculares | Sin control propio | Limpieza con ICA hecha por los autores |
+| Atención | No registrada | Marca los momentos de distracción |
+
+Que el orden sea aleatorio importa mucho: el momento de la sesión ya no coincide entre lectores. El orden de las páginas dentro de cada artículo sí es fijo.
+
+**Qué se haría:**
+
+1. Repetir el experimento 2 sin cambios, para ver si la señal aparece en otros datos.
+2. Agregar los controles que faltaban: posición en pantalla, tamaño y dirección de los saltos, parpadeos y pupila.
+3. Recién si pasa, entrenar modelos con la señal en el tiempo, borrando menos a ciegas.
 
 ---
 
@@ -221,7 +261,7 @@ _Pendiente._
 
 - **Qué es la señal.** Puede ser comprensión, algo visual u otra propiedad del texto, como la frecuencia de las palabras. Ningún experimento lo separa todavía.
 - **Los movimientos de los ojos.** Falta controlar el tamaño y la dirección de los saltos. Están en los `.mat` originales, no en el resumen.
-- **Cuánto depende de la mirada.** Es lo que busca aclarar el experimento 5.
+- **Cuánto depende de la mirada.** El experimento 5 no alcanzó para separarlo.
 - **Si se repite.** Todos los experimentos usan los mismos datos. Hace falta confirmarlo en otro conjunto. El candidato es [ROAMM](https://openneuro.org/datasets/ds007629), con 44 lectores.
 - **Personas nuevas.** Ver si lo aprendido sirve para alguien que no estuvo en el entrenamiento.
 
@@ -253,7 +293,7 @@ Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.
 | 2 | `df8317d` | 8 a 10 min | 0,5 GB |
 | 3 | `d468a6e` | 8 a 10 min por zona | 0,5 GB |
 | 4 | `8dc5a56` | 3 min | 1,2 GB |
-| 5 | la primera con `diagnostico_patrones.py` | 1 a 2 min | 0,5 GB |
+| 5 | `c796bd7` | 1 a 2 min | 0,5 GB |
 
 Tiempos y memoria medidos en una máquina de 2 núcleos, con datos simulados del mismo tamaño.
 
