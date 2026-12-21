@@ -1,10 +1,10 @@
 # Experimentos: combinar el EEG de varios lectores
 
-Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 20/12/2026.
+Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 21/12/2026.
 
 **Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
 
-**Estado:** hay una señal compartida entre lectores, chica pero medible. Con 9 lectores por grupo se acierta 57,6 % de las comparaciones (azar: 50 %). Los modelos entrenados no la mejoraron de forma clara. La señal vive en pocos patrones de EEG, fuertes y repartidos por toda la cabeza, que en parte son los mismos que siguen a la mirada. Con los datos resumidos de ZuCo no se puede separar más. El experimento 6 hace la misma pregunta con datos donde casi no se mueven los ojos, y decide si se sigue o se cierra.
+**Estado:** con la lectura palabra por palabra (experimento 6) aparece una señal fuerte. Combinando 20 lectores por grupo se reconoce la oración en 89,8 % de las comparaciones (azar: 50 %), y la curva sube sin estancarse. Con un solo lector queda cerca del azar (52,3 %). Falta descartar dos cosas compartidas por todos los lectores antes de construir la tesis sobre esto.
 
 | # | Experimento | Pregunta | Resultado |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 | 3 | `prueba_desempate.py --zona` | ¿Son los movimientos de los ojos? | Menos probable: también está en los electrodos de atrás |
 | 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
 | 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | Sobre todo porque se borraron patrones fuertes. Queda una sospecha sobre la mirada |
-| 6 | `prueba_nieuwland.py` | ¿Se reconoce la oración cuando los ojos casi no se mueven? | **Pendiente** |
+| 6 | `prueba_nieuwland.py` | ¿Se reconoce la oración cuando los ojos casi no se mueven? | **Sí: 89,8 % con 20 lectores. Pasa la regla** |
 
 ---
 
@@ -234,7 +234,7 @@ La mejora se mide en puntos y ya descuenta la filtración de cada modelo.
 
 ---
 
-## Experimento 6: lectura con los ojos quietos (pendiente)
+## Experimento 6: lectura con los ojos quietos (21/12/2026)
 
 **Pregunta:** ¿cuántos lectores hacen falta para reconocer, a partir de su EEG, qué oración leyeron?
 
@@ -278,7 +278,37 @@ Se sigue si el EEG limpio, con 20 lectores por grupo, llega a **65 % de acierto 
 
 ### Resultado
 
-_Pendiente._
+40 personas; 80 oraciones y 1.291 palabras en casi todas. Solo una persona tuvo canales rotos (2).
+
+| Lectores por grupo | EEG sin descontar el largo | EEG limpio | Top-1 limpio (azar cerca de 9 %) |
+|---|---|---|---|
+| 1 | 52,9 % | 52,3 % | 8,8 % |
+| 2 | 57,9 % | 56,7 % | 11,0 % |
+| 4 | 64,3 % | 61,6 % | 15,4 % |
+| 8 | 75,9 % | 72,1 % | 25,3 % |
+| 12 | 83,8 % | 79,9 % | 36,6 % |
+| 16 | 89,0 % | 85,3 % | 46,4 % |
+| 20 | 93,0 % | **89,8 %** (IC 95 % 87,4 a 91,8) | 56,8 % |
+
+| Azar, 20 lectores, EEG limpio | Promedio | Percentil 95 |
+|---|---|---|
+| Oraciones corridas | 50,4 % | 54,3 % |
+| Palabras del mismo largo | 53,1 % | 56,7 % |
+
+p = 0,003 en los dos (el mínimo posible con 300 repeticiones).
+
+**Conclusión: pasa la regla con mucho margen.** La curva sube con cada lector y no se aplana a los 20. Lo que da el largo de las palabras (53,1 %) queda muy lejos del 89,8 %.
+
+**Comparado con ZuCo:** 57,6 % con 9 lectores allá; acá, con 8, 72,1 %. Mostrar las palabras de a una y usar la señal en el tiempo cambia mucho el resultado.
+
+### Antes de construir sobre esto
+
+Dos cosas que comparten todos los lectores y que el experimento no controló:
+
+- **Las preguntas de comprensión.** Las mismas 21 oraciones tienen pregunta en las dos listas. Responder (apretar un botón, parpadear) puede dejar una huella en el EEG de la oración siguiente, igual para todos.
+- **El laboratorio.** Los grupos mezclan Bristol y York. Una prueba más dura es comparar un laboratorio contra el otro: distinto equipo y distintas personas.
+
+Si la señal sigue en las dos pruebas, se puede afirmar con bastante seguridad que es del texto. Separar significado de forma visual queda para después.
 
 ---
 
