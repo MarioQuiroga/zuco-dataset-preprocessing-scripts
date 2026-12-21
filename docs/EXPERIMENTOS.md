@@ -15,6 +15,7 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 | 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
 | 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | Sobre todo porque se borraron patrones fuertes. Queda una sospecha sobre la mirada |
 | 6 | `prueba_nieuwland.py` | ¿Se reconoce la oración cuando los ojos casi no se mueven? | **Sí: 89,8 % con 20 lectores. Pasa la regla** |
+| 7 | `controles_nieuwland.py` | ¿Se sostiene sin preguntas y entre laboratorios? | **Pendiente** |
 
 ---
 
@@ -312,6 +313,34 @@ Si la señal sigue en las dos pruebas, se puede afirmar con bastante seguridad q
 
 ---
 
+## Experimento 7: controles del experimento 6 (pendiente)
+
+Usa los mismos 40 resúmenes; no descarga nada.
+
+| Versión | Qué controla |
+|---|---|
+| `sin_pregunta` | Saca, persona por persona, las oraciones leídas justo después de una pregunta de comprensión |
+| `entre_labs` | Un grupo sale siempre de Bristol y el otro de York |
+| `entre_labs_sin_preg` | Las dos cosas juntas |
+
+**Regla previa:** el resultado se sostiene si las tres versiones llegan, cada una, a 65 % y p < 0,01 con 20 lectores por grupo. Si alguna no pasa, el experimento 6 queda en duda.
+
+**Validación con EEG simulado** (20 lectores por grupo):
+
+| Caso simulado | `sin_pregunta` | `entre_labs` | `entre_labs_sin_preg` | Veredicto |
+|---|---|---|---|---|
+| Huella compartida solo después de las preguntas | 53,2 % | 99,4 % | 54,4 % | En duda |
+| Patrón distinto en cada laboratorio | 100 % | 50,3 % | 49,5 % | En duda |
+| Respuesta propia de cada palabra | 83,7 % | 91,8 % | 84,2 % | Se sostiene |
+
+Sacar oraciones baja un poco el acierto aunque la señal sea real (de 91,0 % a 83,7 % en la simulación), porque quedan menos lectores por oración.
+
+### Resultado
+
+_Pendiente._
+
+---
+
 ## Qué falta descartar
 
 - **Qué es la señal.** Puede ser comprensión, algo visual u otra propiedad del texto, como la frecuencia de las palabras. Ningún experimento lo separa todavía.
@@ -339,6 +368,7 @@ python src/experiments/prueba_desempate.py --zona adelante
 python src/experiments/modelo_lectores.py                               # experimento 4
 python src/experiments/diagnostico_patrones.py                          # experimento 5
 python src/experiments/prueba_nieuwland.py                              # experimento 6 (baja sus datos)
+python src/experiments/controles_nieuwland.py                           # experimento 7
 ```
 
 Los resultados quedan en `resultados/`. Todos los scripts usan semilla 42.
