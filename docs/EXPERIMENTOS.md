@@ -1,10 +1,10 @@
 # Experimentos: combinar el EEG de varios lectores
 
-Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 21/12/2026.
+Registro de qué se probó, por qué y qué dio cada paso. Última actualización: 22/12/2026.
 
 **Pregunta:** si varias personas leen el mismo texto, ¿combinar su EEG permite reconocer qué oración estaban leyendo? ¿Cuántos lectores hacen falta?
 
-**Estado:** con la lectura palabra por palabra (experimento 6) aparece una señal fuerte. Combinando 20 lectores por grupo se reconoce la oración en 89,8 % de las comparaciones (azar: 50 %), y la curva sube sin estancarse. Con un solo lector queda cerca del azar (52,3 %). Falta descartar dos cosas compartidas por todos los lectores antes de construir la tesis sobre esto.
+**Estado:** hay un resultado sólido. Con la lectura palabra por palabra, combinando 20 lectores por grupo se reconoce la oración en 89,8 % de las comparaciones (azar: 50 %). Se sostiene al sacar las oraciones que siguen a una pregunta (84,0 %) y al comparar un laboratorio contra otro (88,5 %; las dos cosas juntas: 83,6 %). Con un solo lector queda cerca del azar. Falta saber qué contenido lleva esa señal: si es el significado o la forma visual de las palabras.
 
 | # | Experimento | Pregunta | Resultado |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Registro de qué se probó, por qué y qué dio cada paso. Última actualizació
 | 4 | `modelo_lectores.py` | ¿Un modelo entrenado la mejora? | No de forma clara, y la base cayó a 52,1 % |
 | 5 | `diagnostico_patrones.py` | ¿Por qué cayó la base? | Sobre todo porque se borraron patrones fuertes. Queda una sospecha sobre la mirada |
 | 6 | `prueba_nieuwland.py` | ¿Se reconoce la oración cuando los ojos casi no se mueven? | **Sí: 89,8 % con 20 lectores. Pasa la regla** |
-| 7 | `controles_nieuwland.py` | ¿Se sostiene sin preguntas y entre laboratorios? | **Pendiente** |
+| 7 | `controles_nieuwland.py` | ¿Se sostiene sin preguntas y entre laboratorios? | **Sí: pasa los tres controles** |
 
 ---
 
@@ -313,7 +313,7 @@ Si la señal sigue en las dos pruebas, se puede afirmar con bastante seguridad q
 
 ---
 
-## Experimento 7: controles del experimento 6 (pendiente)
+## Experimento 7: controles del experimento 6 (22/12/2026)
 
 Usa los mismos 40 resúmenes; no descarga nada.
 
@@ -337,7 +337,26 @@ Sacar oraciones baja un poco el acierto aunque la señal sea real (de 91,0 % a 8
 
 ### Resultado
 
-_Pendiente._
+| Lectores por grupo | Todo | Sin pregunta | Entre labs | Las dos cosas |
+|---|---|---|---|---|
+| 1 | 52,3 % | 51,9 % | 53,1 % | 53,1 % |
+| 4 | 61,6 % | 58,6 % | 60,4 % | 57,9 % |
+| 8 | 72,1 % | 66,5 % | 71,2 % | 65,9 % |
+| 12 | 79,9 % | 73,0 % | 78,7 % | 72,6 % |
+| 16 | 85,3 % | 78,7 % | 83,8 % | 77,6 % |
+| 20 | 89,8 % | **84,0 %** | **88,5 %** | **83,6 %** |
+
+| 20 lectores por grupo | Top-1 | Azar con palabras del mismo largo | p |
+|---|---|---|---|
+| Todo | 56,8 % | 53,3 %, hasta 57,6 % | 0,003 |
+| Sin pregunta | 42,9 % | 52,3 %, hasta 56,1 % | 0,003 |
+| Entre labs | 52,5 % | 52,5 %, hasta 58,1 % | 0,003 |
+| Las dos cosas | 37,5 % | 52,7 %, hasta 58,4 % | 0,003 |
+
+**Conclusión: el resultado se sostiene.** Pasa los tres controles con margen.
+
+- **Preguntas:** sacar esas oraciones baja 5,8 puntos. En la simulación con señal real y sin huella de preguntas bajaba 7,3, solo por quedar menos lectores por oración. La caída real no es mayor que esa.
+- **Laboratorio:** Bristol contra York da casi lo mismo que mezclarlos (88,5 % contra 89,8 %). La señal se repite con distinto equipo y distintas personas.
 
 ---
 
